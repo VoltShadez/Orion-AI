@@ -133,9 +133,15 @@
   <ItemGroup>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Response.cpp" />
+    <ClCompile Include="Brain.cpp" />
+    <ClCompile Include="User.cpp" />
+    <ClCompile Include="ChatBot.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Response.h" />
+    <ClInclude Include="Brain.h" />
+    <ClInclude Include="User.h" />
+    <ClInclude Include="ChatBot.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
