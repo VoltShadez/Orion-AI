@@ -96,19 +96,23 @@ Most repositories contain a .gitignore file.
 
 Replace the example references below with your own links and recommended resources. It is acceptable to provide multiple links for a single topic and to use material provided to you in this class. You are encouraged to link to your own independent research as well.
 
-[ Research Summary: What resource(s) did you find most helpful this past week and why? ]
+The Version Control research activity in FSO helped the most since it broke down the three types in a way that was easy to follow. The Git Commands cheat sheet was good for double checking commands, and the starter docs in my repo walked through cloning with HTTPS and setting up the .gitignore.
 
 **Terminal Commands**  
-[Site Address](https://www.someaddress.com/full/url/)
+[Bash Cheat Sheet](https://learncodethehardway.org/unix/bash_cheat_sheet.pdf)  
+[Command Line Crash Course](https://learnpythonthehardway.org/book/appendixa.html)
 
 **Three Types of Version Control**  
-[Site Address](https://www.someaddress.com/full/url/)
+Version Control research activity (COS119, Full Sail Online)
 
 **Git Commands**  
-[Site Address](https://www.someaddress.com/full/url/)
+[Git Commands Cheat Sheet](https://education.github.com/git-cheat-sheet-education.pdf)  
+[Install and Set Up Git](01_getting_started/2_2_install_setup_git.md)
 
 **Connecting to GitHub using Terminal**  
-[Site Address](https://www.someaddress.com/full/url/)
+[Cloning Your Repo](01_getting_started/2_4_clone_course.md)  
+[Creating a Personal Access Token](https://docs.github.com/en/github/authenticating-to-github/keeping-your-account-and-data-secure/creating-a-personal-access-token)
 
 **Using .gitignore and Why it's Important**  
-[Site Address](https://www.someaddress.com/full/url/)
+[Ignoring Files](https://help.github.com/articles/ignoring-files/)  
+[Stop letting .DS_Store slow you down](https://www.jeffgeerling.com/blogs/jeff-geerling/stop-letting-dsstore-slow-you)
