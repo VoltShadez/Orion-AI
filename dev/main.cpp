@@ -66,7 +66,7 @@ int GetMenuChoice(int min, int max)
 			}
 
 			// check that the number is one of the menu options
-			if (choice < min || choice >= max)
+			if (choice < min || choice > max)
 			{
 				// let the user know the number isn't on the menu
 				std::cout << "Please pick a number from " << min << " to " << max << ": ";
