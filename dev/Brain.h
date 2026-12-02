@@ -22,4 +22,7 @@ public:
 
 	// gives back the response at a spot in the list
 	const Response& GetResponse(int index) const;
+
+	// removes the response at a spot in the list
+	void RemoveResponse(int index);
 };

@@ -1,5 +1,6 @@
 #include <iostream>
 #include "ChatBot.h"
+#include "Input.h"
 
 // makes a ChatBot that uses the brain and user passed in
 ChatBot::ChatBot(Brain* newBrain, User* newUser)
@@ -81,7 +82,42 @@ void ChatBot::Chat()
 		}
 		else
 		{
-			// use a backup reply since nothing matched
+			// let the user know Orion doesn't know this one and ask if they want to teach him
+			std::cout << "Orion: I don't know that one yet. Want to teach me? (y/n): ";
+
+			// holds the user's yes or no answer
+			std::string answer;
+
+			// read the answer
+			std::getline(std::cin, answer);
+
+			// check if the user said yes
+			if (answer == "y" || answer == "Y" || answer == "yes" || answer == "Yes")
+			{
+				// ask what Orion should say back next time
+				std::cout << "Orion: What should I say when someone says \"" << message << "\"? ";
+
+				// read the reply the user wants Orion to use
+				std::getline(std::cin, reply);
+
+				// make sure the user actually typed a reply
+				if (!reply.empty())
+				{
+					// teach Orion the message as a new keyword with the reply
+					brain->AddResponse(message, reply);
+
+					// let the user know Orion learned it
+					std::cout << "Orion: Got it! I'll remember that.\n";
+
+					// save that Orion learned something to the history
+					history.push_back("Orion: (learned \"" + message + "\")");
+
+					// skip the rest and wait for the next message
+					continue;
+				}
+			}
+
+			// use a backup reply since Orion didn't learn anything
 			reply = GetDefaultReply();
 		}
 
@@ -137,11 +173,21 @@ void ChatBot::ShowKnowledge() const
 	// print a title
 	std::cout << "\n===== WHAT ORION KNOWS =====\n";
 
+	// check if Orion doesn't know anything yet
+	if (brain->GetCount() == 0)
+	{
+		// let the user know Orion's brain is empty
+		std::cout << "Orion doesn't know anything yet. Teach him from the menu!\n";
+
+		// stop here since there's nothing to print
+		return;
+	}
+
 	// go through every response in the brain
 	for (int i = 0; i < brain->GetCount(); ++i)
 	{
-		// print the keyword and the reply that goes with it
-		std::cout << brain->GetResponse(i).GetKeyword() << " -> " << brain->GetResponse(i).GetReply() << "\n";
+		// print a number, then the keyword and the reply that goes with it
+		std::cout << i + 1 << ". " << brain->GetResponse(i).GetKeyword() << " -> " << brain->GetResponse(i).GetReply() << "\n";
 	}
 
 	// show the total at the bottom
@@ -183,4 +229,43 @@ void ChatBot::ShowHistory() const
 		// print the line
 		std::cout << history[i] << "\n";
 	}
+}
+
+// lets the user pick something for Orion to forget
+void ChatBot::Forget()
+{
+	// show everything Orion knows with numbers next to them
+	ShowKnowledge();
+
+	// check if there's nothing to forget
+	if (brain->GetCount() == 0)
+	{
+		// stop here since there's nothing to remove
+		return;
+	}
+
+	// ask which one to forget
+	std::cout << "\nType the number Orion should forget, or 0 to cancel: ";
+
+	// get a number between 0 and how many responses Orion knows
+	int pick = GetNumber(0, brain->GetCount());
+
+	// check if the user changed their mind
+	if (pick == 0)
+	{
+		// let the user know nothing was removed
+		std::cout << "Orion: Okay, I'll keep everything.\n";
+
+		// stop here without removing anything
+		return;
+	}
+
+	// remember the keyword before it gets removed so we can show it
+	std::string keyword = brain->GetResponse(pick).GetKeyword();
+
+	// remove the response the user picked, and subtract 1 since the list starts at 0
+	brain->RemoveResponse(pick - 1);
+
+	// let the user know Orion forgot it
+	std::cout << "Orion: Done. I forgot \"" << keyword << "\".\n";
 }

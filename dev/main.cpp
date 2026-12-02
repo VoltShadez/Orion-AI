@@ -1,9 +1,9 @@
 #include <iostream>
 #include <string>
-#include <stdexcept>
 #include "Brain.h"
 #include "User.h"
 #include "ChatBot.h"
+#include "Input.h"
 
 // shows the main menu options
 void ShowMenu()
@@ -26,70 +26,14 @@ void ShowMenu()
 	// option to see the chat history
 	std::cout << "5. View chat history\n";
 
+	// option to make Orion forget something he learned
+	std::cout << "6. Make Orion forget something\n";
+
 	// option to close the program
-	std::cout << "6. Exit\n";
+	std::cout << "7. Exit\n";
 
 	// ask the user to pick an option
 	std::cout << "Choose an option: ";
-}
-
-// keeps asking until the user types a whole number between min and max
-int GetMenuChoice(int min, int max)
-{
-	// holds whatever the user types
-	std::string input;
-
-	// keep asking until we get a good number
-	while (true)
-	{
-		// read the whole line the user typed, and stop asking if the input stream closed
-		if (!std::getline(std::cin, input))
-		{
-			// send back the last option so the program can close safely
-			return max;
-		}
-
-		// try to turn the text into a number
-		try
-		{
-			// holds how many characters stoi was able to use
-			size_t used = 0;
-
-			// convert the text into a whole number
-			int choice = std::stoi(input, &used);
-
-			// check if there was anything extra after the number
-			if (used != input.size())
-			{
-				// treat extra characters the same as bad input
-				throw std::invalid_argument("extra characters");
-			}
-
-			// check that the number is one of the menu options
-			if (choice < min || choice > max)
-			{
-				// let the user know the number isn't on the menu
-				std::cout << "Please pick a number from " << min << " to " << max << ": ";
-			}
-			else
-			{
-				// the choice is good, so send it back
-				return choice;
-			}
-		}
-		// runs when the text isn't a number at all
-		catch (const std::invalid_argument&)
-		{
-			// let the user know they need to type a number
-			std::cout << "That's not a number. Try again: ";
-		}
-		// runs when the number is too big to fit in an int
-		catch (const std::out_of_range&)
-		{
-			// let the user know the number is too big
-			std::cout << "That number is too big. Try again: ";
-		}
-	}
 }
 
 int main()
@@ -141,13 +85,13 @@ int main()
 	int choice = 0;
 
 	// keep showing the menu until the user picks Exit
-	while (choice != 6)
+	while (choice != 7)
 	{
 		// print the menu options
 		ShowMenu();
 
 		// get a valid menu number from the user
-		choice = GetMenuChoice(1, 6);
+		choice = GetNumber(1, 7);
 
 		// run the option the user picked
 		switch (choice)
@@ -187,8 +131,15 @@ int main()
 			// leave the switch
 			break;
 
-		// close the program
+		// make Orion forget something
 		case 6:
+			// start forget mode
+			orion.Forget();
+			// leave the switch
+			break;
+
+		// close the program
+		case 7:
 			// say goodbye before the program closes
 			std::cout << "Orion: See you later, " << user.GetName() << "!\n";
 			// leave the switch

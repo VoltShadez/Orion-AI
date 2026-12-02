@@ -38,3 +38,17 @@ const Response& Brain::GetResponse(int index) const
 	// send back the response stored at that index
 	return responses[index];
 }
+
+// removes the response at a spot in the list
+void Brain::RemoveResponse(int index)
+{
+	// make sure the spot is actually in the list before removing anything
+	if (index < 0 || index >= GetCount())
+	{
+		// stop here since there's nothing at that spot
+		return;
+	}
+
+	// remove the response at that spot
+	responses.erase(responses.begin() + index);
+}
