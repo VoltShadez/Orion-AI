@@ -1,4 +1,5 @@
 #include "Response.h"
+#include <cctype>
 
 // stores the keyword and reply when a new Response is made
 Response::Response(const std::string& newKeyword, const std::string& newReply)
@@ -21,9 +22,29 @@ std::string Response::GetReply() const
 	return reply;
 }
 
-// checks if the keyword shows up in the user's message
+// checks if the keyword shows up in the user's message, no matter if it uses capital letters
 bool Response::Matches(const std::string& message) const
 {
+	// make a copy of the message so it can be changed to lowercase
+	std::string lowerMessage = message;
+
+	// go through every letter in the message copy
+	for (char& letter : lowerMessage)
+	{
+		// change the letter to lowercase
+		letter = static_cast<char>(std::tolower(static_cast<unsigned char>(letter)));
+	}
+
+	// make a copy of the keyword so it can be changed to lowercase
+	std::string lowerKeyword = keyword;
+
+	// go through every letter in the keyword copy
+	for (char& letter : lowerKeyword)
+	{
+		// change the letter to lowercase
+		letter = static_cast<char>(std::tolower(static_cast<unsigned char>(letter)));
+	}
+
 	// find gives npos when the keyword isn't in the message, so anything else means a match
-	return message.find(keyword) != std::string::npos;
+	return lowerMessage.find(lowerKeyword) != std::string::npos;
 }
