@@ -11,7 +11,7 @@ void Brain::AddResponse(const std::string& keyword, const std::string& reply)
 const Response* Brain::FindMatch(const std::string& message) const
 {
 	// go through every response Orion knows
-	for (size_t i = 1; i < responses.size(); ++i)
+	for (size_t i = 0; i < responses.size(); ++i)
 	{
 		// check if this response's keyword shows up in the message
 		if (responses[i].Matches(message))
