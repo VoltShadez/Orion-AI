@@ -107,7 +107,7 @@ int main()
 	brain.AddResponse("how are you", "I'm doing great, thanks for asking!");
 
 	// teach Orion how to say goodbye
-	brain.AddResponse("See you later!", "bye");
+	brain.AddResponse("bye", "See you later!");
 
 	// print a starting message so we know the project runs
 	std::cout << "Orion is starting up...\n";
