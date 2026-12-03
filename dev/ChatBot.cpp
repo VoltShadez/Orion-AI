@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cctype>
 #include "ChatBot.h"
 #include "Input.h"
 
@@ -41,7 +42,7 @@ void ChatBot::Greet() const
 void ChatBot::Chat()
 {
 	// tell the user how to get back to the menu
-	std::cout << "\nType something to talk to Orion, or type exit to go back to the menu.\n\n";
+	std::cout << "\nYou're chatting with Orion. Type anything to talk, or type exit to go back to the menu.\n\n";
 
 	// holds whatever the user types
 	std::string message;
@@ -55,8 +56,18 @@ void ChatBot::Chat()
 		// read the whole line the user typed
 		std::getline(std::cin, message);
 
-		// check if the user wants to go back to the menu
-		if (message == "exit")
+		// make a copy of the message so it can be changed to lowercase
+		std::string lowerMessage = message;
+
+		// go through every letter in the message copy
+		for (char& letter : lowerMessage)
+		{
+			// change the letter to lowercase
+			letter = static_cast<char>(std::tolower(static_cast<unsigned char>(letter)));
+		}
+
+		// check if the user wants to go back to the menu, no matter how they capitalized it
+		if (lowerMessage == "exit")
 		{
 			// leave the chat loop
 			break;
@@ -83,7 +94,7 @@ void ChatBot::Chat()
 		else
 		{
 			// let the user know Orion doesn't know this one and ask if they want to teach him
-			std::cout << "Orion: I don't know that one yet. Want to teach me? (y/n): ";
+			std::cout << "Orion: I don't know that one yet. Want to teach me? Type y for yes or n for no: ";
 
 			// holds the user's yes or no answer
 			std::string answer;
@@ -139,13 +150,13 @@ void ChatBot::Teach()
 	std::string reply;
 
 	// ask for the keyword
-	std::cout << "\nWhat word or phrase should I listen for? ";
+	std::cout << "\nType the word or phrase Orion should listen for: ";
 
 	// read the keyword
 	std::getline(std::cin, keyword);
 
 	// ask for the reply
-	std::cout << "What should I say back? ";
+	std::cout << "Type what Orion should say back: ";
 
 	// read the reply
 	std::getline(std::cin, reply);
@@ -217,7 +228,7 @@ void ChatBot::ShowHistory() const
 	if (history.empty())
 	{
 		// let the user know the history is empty
-		std::cout << "No messages yet.\n";
+		std::cout << "No messages yet. Pick 1 from the menu to start chatting with Orion!\n";
 
 		// stop here since there's nothing to print
 		return;
@@ -261,7 +272,7 @@ void ChatBot::Forget()
 	}
 
 	// remember the keyword before it gets removed so we can show it
-	std::string keyword = brain->GetResponse(pick).GetKeyword();
+	std::string keyword = brain->GetResponse(pick - 1).GetKeyword();
 
 	// remove the response the user picked, and subtract 1 since the list starts at 0
 	brain->RemoveResponse(pick - 1);

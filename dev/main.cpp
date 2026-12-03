@@ -33,7 +33,7 @@ void ShowMenu()
 	std::cout << "7. Exit\n";
 
 	// ask the user to pick an option
-	std::cout << "Choose an option: ";
+	std::cout << "Type the number of what you want to do (1-7): ";
 }
 
 int main()
@@ -60,7 +60,7 @@ int main()
 	std::string name;
 
 	// ask the user for their name
-	std::cout << "What's your name? ";
+	std::cout << "What's your name? (press Enter to skip) ";
 
 	// read the whole name, even if it has spaces
 	std::getline(std::cin, name);
