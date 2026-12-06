@@ -25,4 +25,10 @@ public:
 
 	// removes the response at a spot in the list
 	void RemoveResponse(int index);
+
+	// gives back the spot of a keyword Orion already knows, or -1 if he doesn't know it
+	int FindKeyword(const std::string& keyword) const;
+
+	// changes the reply for the response at a spot in the list
+	void UpdateReply(int index, const std::string& newReply);
 };

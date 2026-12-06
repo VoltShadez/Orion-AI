@@ -22,7 +22,14 @@ std::string Response::GetReply() const
 	return reply;
 }
 
-// checks if the keyword shows up in the user's message, no matter if it uses capital letters
+// changes the reply to a new one
+void Response::SetReply(const std::string& newReply)
+{
+	// replace the old reply with the new one
+	reply = newReply;
+}
+
+// checks if the keyword shows up in the user's message as its own word, no matter if it uses capital letters
 bool Response::Matches(const std::string& message) const
 {
 	// make a copy of the message so it can be changed to lowercase
@@ -45,6 +52,23 @@ bool Response::Matches(const std::string& message) const
 		letter = static_cast<char>(std::tolower(static_cast<unsigned char>(letter)));
 	}
 
-	// find gives npos when the keyword isn't in the message, so anything else means a match
-	return lowerMessage.find(lowerKeyword) != std::string::npos;
+	// find where the keyword shows up in the message
+	size_t spot = lowerMessage.find(lowerKeyword);
+
+	// check if the keyword isn't in the message at all
+	if (spot == std::string::npos)
+	{
+		// the keyword isn't there, so it's not a match
+		return false;
+	}
+
+	// check if there's a letter right before the keyword, which means it's part of a bigger word
+	if (spot > 0 && std::isalpha(static_cast<unsigned char>(lowerMessage[spot - 1])))
+	{
+		// the keyword is inside a bigger word, so it doesn't count
+		return false;
+	}
+
+	// the keyword is its own word, so it's a match
+	return true;
 }

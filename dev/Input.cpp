@@ -1,5 +1,6 @@
 #include <iostream>
 #include <stdexcept>
+#include <cctype>
 #include "Input.h"
 
 // keeps asking until the user types a whole number between min and max
@@ -58,5 +59,50 @@ int GetNumber(int min, int max)
 			// let the user know the number is too big
 			std::cout << "That number is too big. Try again: ";
 		}
+	}
+}
+
+// keeps asking until the user types yes or no, and gives back true for yes
+bool GetYesNo()
+{
+	// holds whatever the user types
+	std::string input;
+
+	// keep asking until we get a yes or a no
+	while (true)
+	{
+		// read the whole line the user typed, and stop asking if the input stream closed
+		if (!std::getline(std::cin, input))
+		{
+			// send back no so nothing gets changed
+			return false;
+		}
+
+		// make a copy of the answer so it can be changed to lowercase
+		std::string answer = input;
+
+		// go through every letter in the answer
+		for (char& letter : input)
+		{
+			// change the letter to lowercase
+			letter = static_cast<char>(std::tolower(static_cast<unsigned char>(letter)));
+		}
+
+		// check if the user said yes
+		if (answer == "y" || answer == "yes")
+		{
+			// send back yes
+			return true;
+		}
+
+		// check if the user said no
+		if (answer == "n" || answer == "no")
+		{
+			// send back no
+			return false;
+		}
+
+		// let the user know what they need to type
+		std::cout << "Please type y for yes or n for no: ";
 	}
 }

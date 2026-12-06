@@ -21,6 +21,9 @@ public:
 	// gives back the reply
 	std::string GetReply() const;
 
+	// changes the reply to a new one
+	void SetReply(const std::string& newReply);
+
 	// checks if the keyword shows up in the user's message
 	bool Matches(const std::string& message) const;
 };

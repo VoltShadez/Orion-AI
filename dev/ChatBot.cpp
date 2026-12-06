@@ -96,14 +96,8 @@ void ChatBot::Chat()
 			// let the user know Orion doesn't know this one and ask if they want to teach him
 			std::cout << "Orion: I don't know that one yet. Want to teach me? Type y for yes or n for no: ";
 
-			// holds the user's yes or no answer
-			std::string answer;
-
-			// read the answer
-			std::getline(std::cin, answer);
-
-			// check if the user said yes
-			if (answer == "y" || answer == "Y" || answer == "yes" || answer == "Yes")
+			// keep asking until the user says yes or no, and check if they said yes
+			if (GetYesNo())
 			{
 				// ask what Orion should say back next time
 				std::cout << "Orion: What should I say when someone says \"" << message << "\"? ";
@@ -168,6 +162,34 @@ void ChatBot::Teach()
 		std::cout << "Orion: I need both a word and a reply to learn something.\n";
 
 		// stop here without teaching anything
+		return;
+	}
+
+	// check if Orion already knows this keyword
+	int spot = brain->FindKeyword(keyword);
+
+	// check if Orion found it in his brain
+	if (spot != -1)
+	{
+		// show what Orion says now and ask if the user wants to change it
+		std::cout << "Orion: I already know \"" << brain->GetResponse(spot).GetKeyword() << "\". Right now I say \"" << brain->GetResponse(spot).GetReply() << "\". Want me to say your new reply instead? Type y for yes or n for no: ";
+
+		// check if the user said yes
+		if (GetYesNo())
+		{
+			// swap the old reply for the new one
+			brain->UpdateReply(spot, reply);
+
+			// let the user know Orion updated it
+			std::cout << "Orion: Done. Now I'll say \"" << reply << "\".\n";
+		}
+		else
+		{
+			// let the user know nothing changed
+			std::cout << "Orion: Okay, I'll keep saying what I said before.\n";
+		}
+
+		// stop here so Orion doesn't learn the same keyword twice
 		return;
 	}
 
