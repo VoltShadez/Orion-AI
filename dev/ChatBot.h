@@ -47,4 +47,7 @@ public:
 
 	// prints everything said during the chat
 	void ShowHistory() const;
+
+	// lets the user pick something for Orion to forget
+	void Forget();
 };

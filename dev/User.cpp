@@ -25,7 +25,7 @@ std::string User::GetName() const
 void User::AddMessage()
 {
 	// increase the count by one
-	messageCount + 1;
+	messageCount++;
 }
 
 // gives back how many messages the user has sent

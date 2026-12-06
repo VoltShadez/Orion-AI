@@ -1,0 +1,30 @@
+# Orion Changelog
+
+A running list of what changed in Orion and why.
+
+## Week 2
+
+### Dec 3
+- Fixed forgetting a response. Orion was showing the wrong keyword when you made him forget something, and could crash when you picked the last one on the list.
+- "exit" now works no matter how you type it (exit, Exit, EXIT) so you don't get stuck in chat.
+- Clearer menu prompts and friendly messages when chat history or Orion's knowledge is empty.
+
+### Dec 2
+- Fixed FindMatch starting at 1, which skipped the first thing Orion learned.
+- Fixed the message count never going up in your profile.
+- Keyword matching now ignores capital letters, so "Hello" matches "hello".
+- Fixed the bye response having the keyword and reply swapped.
+- Moved the number input check into its own Input file so it can be reused anywhere.
+- Orion can learn during chat. If he doesn't know what you said, he asks if you want to teach him.
+- Added a menu option to make Orion forget something he learned.
+
+## Week 1
+
+### Nov 29
+- Fixed the menu not accepting 6 to exit.
+- Added the Version Control doc and Week 1 stand-up.
+
+### Nov 25 - Nov 29
+- Set up the Visual Studio project.
+- Added the Response, Brain, User and ChatBot classes.
+- Built the main menu with chat, teach, view knowledge, profile and history.
