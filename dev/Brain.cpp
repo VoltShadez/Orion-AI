@@ -102,9 +102,6 @@ void Brain::UpdateReply(int index, const std::string& newReply)
 		return;
 	}
 
-	// grab the response at that spot
-	Response response = responses[index];
-
-	// give it the new reply
-	response.SetReply(newReply);
+	// change the reply on the response stored in the list, not a copy
+	responses[index].SetReply(newReply);
 }

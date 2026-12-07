@@ -1,5 +1,6 @@
 #include <iostream>
 #include <cctype>
+#include <cstring>
 #include "ChatBot.h"
 #include "Input.h"
 
@@ -31,6 +32,62 @@ std::string ChatBot::GetDefaultReply()
 	return reply;
 }
 
+// checks if the user typed exit, no matter how they capitalized it
+bool ChatBot::IsExit(const std::string& message) const
+{
+	// compare the message to exit without caring about capital letters, 0 means they match
+	return _stricmp(message.c_str(), "exit") == 0;
+}
+
+// asks if the user wants to teach Orion a message he doesn't know, and gives back true if he learned it
+bool ChatBot::TeachFromChat(const std::string& message)
+{
+	// let the user know Orion doesn't know this one and ask if they want to teach him
+	std::cout << "Orion: I don't know that one yet. Want to teach me? Type y for yes or n for no: ";
+
+	// check if the user said no
+	if (!GetYesNo())
+	{
+		// Orion didn't learn anything
+		return true;
+	}
+
+	// ask what Orion should say back next time
+	std::cout << "Orion: What should I say when someone says \"" << message << "\"? ";
+
+	// holds the reply the user wants Orion to use
+	std::string reply;
+
+	// read the reply
+	std::getline(std::cin, reply);
+
+	// check if the user left the reply empty
+	if (reply.empty())
+	{
+		// Orion didn't learn anything
+		return true;
+	}
+
+	// teach Orion the message as a new keyword with the reply
+	brain->AddResponse(message, reply);
+
+	// let the user know Orion learned it
+	std::cout << "Orion: Got it! I'll remember that.\n";
+
+	// save that Orion learned something to the history
+	SaveToHistory("Orion: (learned \"" + message + "\")");
+
+	// Orion learned it
+	return false;
+}
+
+// saves a line to the chat history
+void ChatBot::SaveToHistory(const std::string& line)
+{
+	// add the line to the end of the history
+	history.push_back(line);
+}
+
 // says hi to the user by name
 void ChatBot::Greet() const
 {
@@ -56,18 +113,8 @@ void ChatBot::Chat()
 		// read the whole line the user typed
 		std::getline(std::cin, message);
 
-		// make a copy of the message so it can be changed to lowercase
-		std::string lowerMessage = message;
-
-		// go through every letter in the message copy
-		for (char& letter : lowerMessage)
-		{
-			// change the letter to lowercase
-			letter = static_cast<char>(std::tolower(static_cast<unsigned char>(letter)));
-		}
-
-		// check if the user wants to go back to the menu, no matter how they capitalized it
-		if (lowerMessage == "exit")
+		// check if the user wants to go back to the menu
+		if (IsExit(message))
 		{
 			// leave the chat loop
 			break;
@@ -77,7 +124,7 @@ void ChatBot::Chat()
 		user->AddMessage();
 
 		// save what the user said to the history
-		history.push_back(user->GetName() + ": " + message);
+		SaveToHistory(user->GetName() + ": " + message);
 
 		// look for a response that matches what the user typed
 		const Response* match = brain->FindMatch(message);
@@ -93,33 +140,11 @@ void ChatBot::Chat()
 		}
 		else
 		{
-			// let the user know Orion doesn't know this one and ask if they want to teach him
-			std::cout << "Orion: I don't know that one yet. Want to teach me? Type y for yes or n for no: ";
-
-			// keep asking until the user says yes or no, and check if they said yes
-			if (GetYesNo())
+			// ask the user to teach Orion, and skip to the next message if he learned it
+			if (TeachFromChat(message))
 			{
-				// ask what Orion should say back next time
-				std::cout << "Orion: What should I say when someone says \"" << message << "\"? ";
-
-				// read the reply the user wants Orion to use
-				std::getline(std::cin, reply);
-
-				// make sure the user actually typed a reply
-				if (!reply.empty())
-				{
-					// teach Orion the message as a new keyword with the reply
-					brain->AddResponse(message, reply);
-
-					// let the user know Orion learned it
-					std::cout << "Orion: Got it! I'll remember that.\n";
-
-					// save that Orion learned something to the history
-					history.push_back("Orion: (learned \"" + message + "\")");
-
-					// skip the rest and wait for the next message
-					continue;
-				}
+				// wait for the next message
+				continue;
 			}
 
 			// use a backup reply since Orion didn't learn anything
@@ -130,7 +155,7 @@ void ChatBot::Chat()
 		std::cout << "Orion: " << reply << "\n";
 
 		// save what Orion said to the history
-		history.push_back("Orion: " + reply);
+		SaveToHistory("Orion: " + reply);
 	}
 }
 
@@ -240,8 +265,8 @@ void ChatBot::ShowProfile() const
 	std::cout << "Messages sent: " << user->GetMessageCount() << "\n";
 }
 
-// prints everything said during the chat
-void ChatBot::ShowHistory() const
+// prints everything said during the chat and asks if the user wants to clear it
+void ChatBot::ShowHistory()
 {
 	// print a title
 	std::cout << "\n===== CHAT HISTORY =====\n";
@@ -261,6 +286,26 @@ void ChatBot::ShowHistory() const
 	{
 		// print the line
 		std::cout << history[i] << "\n";
+	}
+
+	// show how many lines are in the history
+	std::cout << "Total lines: " << history.size() << "\n";
+
+	// ask if the user wants to clear the history
+	std::cout << "\nDo you want to clear the chat history? Type y for yes or n for no: ";
+
+	// check if the user said yes
+	if (GetYesNo())
+	{
+		// go through every line in the history
+		for (size_t i = 0; i < history.size(); ++i)
+		{
+			// remove the line at this spot
+			history.erase(history.begin() + i);
+		}
+
+		// let the user know the history was cleared
+		std::cout << "Orion: Chat history cleared.\n";
 	}
 }
 

@@ -82,7 +82,7 @@ bool GetYesNo()
 		std::string answer = input;
 
 		// go through every letter in the answer
-		for (char& letter : input)
+		for (char& letter : answer)
 		{
 			// change the letter to lowercase
 			letter = static_cast<char>(std::tolower(static_cast<unsigned char>(letter)));

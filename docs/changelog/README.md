@@ -2,6 +2,15 @@
 
 A running list of what changed in Orion and why.
 
+## Week 3
+
+### Dec 7
+- Fixed UpdateReply changing a copy instead of the real response, so Orion now keeps the new reply when you re-teach him.
+- Fixed GetYesNo lowercasing the wrong string, so Y and YES work now.
+- Fixed whole-word matching to check the letter after the keyword too, so "hi" no longer matches "high".
+- Chat history now shows the total number of lines and asks if you want to clear it.
+- Split Chat() into smaller functions: IsExit, TeachFromChat and SaveToHistory.
+
 ## Week 2
 
 ### Dec 3
