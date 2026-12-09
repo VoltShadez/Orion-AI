@@ -4,6 +4,13 @@ A running list of what changed in Orion and why.
 
 ## Week 3
 
+### Dec 9
+- Orion talks more natural now, with laid-back replies and more backup replies picked at random.
+- Orion greets you and says bye a few different ways instead of the same line every time.
+- Orion saves what he knows to brain.txt and loads it when he starts, so he remembers between runs.
+- Teaching, re-teaching and forgetting all save his brain right away.
+- The starter responses only get added the first time, when there's no brain file yet.
+
 ### Dec 7
 - Fixed UpdateReply changing a copy instead of the real response, so Orion now keeps the new reply when you re-teach him.
 - Fixed GetYesNo lowercasing the wrong string, so Y and YES work now.

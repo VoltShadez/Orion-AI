@@ -1,5 +1,7 @@
 #include <iostream>
 #include <string>
+#include <cstdlib>
+#include <ctime>
 #include "Brain.h"
 #include "User.h"
 #include "ChatBot.h"
@@ -44,14 +46,24 @@ int main()
 	// the person talking to Orion
 	User user;
 
-	// teach Orion how to answer a greeting
-	brain.AddResponse("hello", "Hey there! I'm Orion.");
+	// seed the random numbers so Orion's replies change every run
+	srand(static_cast<unsigned int>(time(nullptr)));
 
-	// teach Orion how to answer when asked how it's doing
-	brain.AddResponse("how are you", "I'm doing great, thanks for asking!");
+	// try to load everything Orion learned before, and check if there was nothing to load
+	if (!brain.Load())
+	{
+		// teach Orion how to answer a greeting
+		brain.AddResponse("hello", "Yo! What's good?");
 
-	// teach Orion how to say goodbye
-	brain.AddResponse("bye", "See you later!");
+		// teach Orion how to answer when asked how he's doing
+		brain.AddResponse("how are you", "I'm chillin, thanks for asking! You good?");
+
+		// teach Orion how to say goodbye
+		brain.AddResponse("bye", "Later!");
+
+		// save the starter responses so they're there next time
+		brain.Save();
+	}
 
 	// print a starting message so we know the project runs
 	std::cout << "Orion is starting up...\n";
@@ -140,8 +152,8 @@ int main()
 
 		// close the program
 		case 7:
-			// say goodbye before the program closes
-			std::cout << "Orion: See you later, " << user.GetName() << "!\n";
+			// have Orion say bye before the program closes
+			orion.SayBye();
 			// leave the switch
 			break;
 		}

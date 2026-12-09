@@ -454,3 +454,6 @@ FodyWeavers.xsd
 *.vsidx
 *.vs
 .DS_Store
+
+# Orion's saved brain
+brain.txt

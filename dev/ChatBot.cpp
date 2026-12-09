@@ -1,35 +1,42 @@
 #include <iostream>
 #include <cctype>
 #include <cstring>
+#include <cstdlib>
 #include "ChatBot.h"
 #include "Input.h"
 
 // makes a ChatBot that uses the brain and user passed in
 ChatBot::ChatBot(Brain* newBrain, User* newUser)
-	// store the pointers and start at the first backup reply
-	: brain(newBrain), user(newUser), nextDefault(0)
+	// store the pointers to the brain and user
+	: brain(newBrain), user(newUser)
 {
 	// first backup reply
-	defaultReplies.push_back("I'm not sure what you mean. You can teach me from the menu!");
+	defaultReplies.push_back("Hmm, I'm not sure what you mean. You can teach me from the menu!");
 
 	// second backup reply
-	defaultReplies.push_back("Hmm, I don't know that one yet.");
+	defaultReplies.push_back("Ngl, I don't know that one yet.")
 
 	// third backup reply
-	defaultReplies.push_back("That's new to me. Want to teach me?");
+	defaultReplies.push_back("That's new to me. Wanna teach me?");
+
+	// fourth backup reply
+	defaultReplies.push_back("You lost me on that one, my bad.");
+
+	// fifth backup reply
+	defaultReplies.push_back("I got nothing for that one yet.");
+
+	// sixth backup reply
+	defaultReplies.push_back("Haha, I'll have to learn that one.");
 }
 
-// gives back the next backup reply and moves to the one after it
+// gives back a random backup reply
 std::string ChatBot::GetDefaultReply()
 {
-	// grab the backup reply we're on
-	std::string reply = defaultReplies[nextDefault];
+	// pick a random spot in the backup replies
+	int pick = rand() % static_cast<int>(defaultReplies.size());
 
-	// move to the next one, and loop back to the start after the last one
-	nextDefault = (nextDefault + 1) % static_cast<int>(defaultReplies.size());
-
-	// send the reply back
-	return reply;
+	// send back the reply at that spot
+	return defaultReplies[pick];
 }
 
 // checks if the user typed exit, no matter how they capitalized it
@@ -43,7 +50,7 @@ bool ChatBot::IsExit(const std::string& message) const
 bool ChatBot::TeachFromChat(const std::string& message)
 {
 	// let the user know Orion doesn't know this one and ask if they want to teach him
-	std::cout << "Orion: I don't know that one yet. Want to teach me? Type y for yes or n for no: ";
+	std::cout << "Orion: Hmm, I don't know that one yet. Wanna teach me? Type y for yes or n for no: ";
 
 	// check if the user said no
 	if (!GetYesNo())
@@ -71,8 +78,11 @@ bool ChatBot::TeachFromChat(const std::string& message)
 	// teach Orion the message as a new keyword with the reply
 	brain->AddResponse(message, reply);
 
+	// save Orion's brain so he remembers it next time
+	brain->Save();
+
 	// let the user know Orion learned it
-	std::cout << "Orion: Got it! I'll remember that.\n";
+	std::cout << "Orion: Bet, I'll remember that.\n";
 
 	// save that Orion learned something to the history
 	SaveToHistory("Orion: (learned \"" + message + "\")");
@@ -91,8 +101,51 @@ void ChatBot::SaveToHistory(const std::string& line)
 // says hi to the user by name
 void ChatBot::Greet() const
 {
-	// greet the user using their name
-	std::cout << "Orion: Hey " << user->GetName() << ", I'm Orion. Nice to meet you!\n";
+	// pick a random number from 0 to 2 for which greeting to use
+	int pick = rand() % 3;
+
+	// check if it's the first greeting
+	if (pick == 0)
+	{
+		// first greeting
+		std::cout << "Orion: Yo " << user->GetName() << ", what's good? I'm Orion.\n";
+	}
+	// check if it's the second greeting
+	else if (pick == 1)
+	{
+		// second greeting
+		std::cout << "Orion: Hey " << user->GetName() << "! Orion here, what's up?\n";
+	}
+	else
+	{
+		// third greeting
+		std::cout << "Orion: What's up " << user->GetName() << ", I'm Orion. Let's talk.\n";
+	}
+}
+
+// says bye to the user by name
+void ChatBot::SayBye() const
+{
+	// pick a random number from 0 to 2 for which goodbye to use
+	int pick = rand() % 3;
+
+	// check if it's the first goodbye
+	if (pick == 0)
+	{
+		// first goodbye
+		std::cout << "Orion: Aight, later " << user->GetName() << "!\n";
+	}
+	// check if it's the second goodbye
+	else if (pick == 1)
+	{
+		// second goodbye
+		std::cout << "Orion: Peace out " << user->GetName() << ", hit me up anytime.\n";
+	}
+	else
+	{
+		// third goodbye
+		std::cout << "Orion: Catch you later " << user->GetName() << "!\n";
+	}
 }
 
 // chats with the user until they type exit
@@ -205,13 +258,16 @@ void ChatBot::Teach()
 			// swap the old reply for the new one
 			brain->UpdateReply(spot, reply);
 
+			// save Orion's brain so the new reply sticks
+			brain->Save();
+
 			// let the user know Orion updated it
-			std::cout << "Orion: Done. Now I'll say \"" << reply << "\".\n";
+			std::cout << "Orion: Got you. Now I'll say \"" << reply << "\".\n";
 		}
 		else
 		{
 			// let the user know nothing changed
-			std::cout << "Orion: Okay, I'll keep saying what I said before.\n";
+			std::cout << "Orion: Cool, I'll keep it how it was.\n";
 		}
 
 		// stop here so Orion doesn't learn the same keyword twice
@@ -221,8 +277,11 @@ void ChatBot::Teach()
 	// add the new keyword and reply to Orion's brain
 	brain->AddResponse(keyword, reply);
 
+	// save Orion's brain so he remembers it next time
+	brain->Save();
+
 	// let the user know Orion learned it
-	std::cout << "Orion: Got it! Now I know how to answer \"" << keyword << "\".\n";
+	std::cout << "Orion: Bet! Now I know what to say to \"" << keyword << "\".\n";
 }
 
 // prints every keyword and reply Orion knows
@@ -344,6 +403,9 @@ void ChatBot::Forget()
 	// remove the response the user picked, and subtract 1 since the list starts at 0
 	brain->RemoveResponse(pick - 1);
 
+	// save Orion's brain so he stays forgotten next time
+	brain->Save();
+
 	// let the user know Orion forgot it
-	std::cout << "Orion: Done. I forgot \"" << keyword << "\".\n";
+	std::cout << "Orion: Done, I forgot \"" << keyword << "\". Like it never happened.\n";
 }
