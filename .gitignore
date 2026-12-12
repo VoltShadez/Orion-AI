@@ -457,3 +457,6 @@ FodyWeavers.xsd
 
 # Orion's saved brain
 brain.txt
+
+# Orion's saved main user
+mainuser.txt

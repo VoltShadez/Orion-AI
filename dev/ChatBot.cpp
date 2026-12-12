@@ -14,7 +14,7 @@ ChatBot::ChatBot(Brain* newBrain, User* newUser)
 	defaultReplies.push_back("Hmm, I'm not sure what you mean. You can teach me from the menu!");
 
 	// second backup reply
-	defaultReplies.push_back("Ngl, I don't know that one yet.")
+	defaultReplies.push_back("Ngl, I don't know that one yet.");
 
 	// third backup reply
 	defaultReplies.push_back("That's new to me. Wanna teach me?");
@@ -56,7 +56,7 @@ bool ChatBot::TeachFromChat(const std::string& message)
 	if (!GetYesNo())
 	{
 		// Orion didn't learn anything
-		return true;
+		return false;
 	}
 
 	// ask what Orion should say back next time
@@ -72,7 +72,7 @@ bool ChatBot::TeachFromChat(const std::string& message)
 	if (reply.empty())
 	{
 		// Orion didn't learn anything
-		return true;
+		return false;
 	}
 
 	// teach Orion the message as a new keyword with the reply
@@ -88,7 +88,7 @@ bool ChatBot::TeachFromChat(const std::string& message)
 	SaveToHistory("Orion: (learned \"" + message + "\")");
 
 	// Orion learned it
-	return false;
+	return true;
 }
 
 // saves a line to the chat history
@@ -101,6 +101,16 @@ void ChatBot::SaveToHistory(const std::string& line)
 // says hi to the user by name
 void ChatBot::Greet() const
 {
+	// check if the main user has talked to Orion before
+	if (user->IsMainUser() && !user->GetLastLogin().empty())
+	{
+		// welcome them back with their message count and when they last talked
+		std::cout << "Orion: Welcome back " << user->GetName() << "! You've sent me " << user->GetMessageCount() << " messages. Last time we talked was " << user->GetLastLogin() << ".\n";
+
+		// stop here since they already got a greeting
+		return;
+	}
+
 	// pick a random number from 0 to 2 for which greeting to use
 	int pick = rand() % 3;
 
@@ -322,6 +332,9 @@ void ChatBot::ShowProfile() const
 
 	// print how many messages they've sent
 	std::cout << "Messages sent: " << user->GetMessageCount() << "\n";
+
+	// print whether they're Orion's main user
+	std::cout << "Main user: " << (user->IsMainUser() ? "Yes" : "No, just visiting") << "\n";
 }
 
 // prints everything said during the chat and asks if the user wants to clear it
@@ -356,12 +369,8 @@ void ChatBot::ShowHistory()
 	// check if the user said yes
 	if (GetYesNo())
 	{
-		// go through every line in the history
-		for (size_t i = 0; i < history.size(); ++i)
-		{
-			// remove the line at this spot
-			history.erase(history.begin() + i);
-		}
+		// remove every line from the history
+		history.clear();
 
 		// let the user know the history was cleared
 		std::cout << "Orion: Chat history cleared.\n";

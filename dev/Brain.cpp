@@ -109,7 +109,7 @@ void Brain::UpdateReply(int index, const std::string& newReply)
 }
 
 // turns one response into a line for the save file
-std::string MakeLine(const Response& response)
+std::string Brain::MakeLine(const Response& response) const
 {
 	// put the keyword and reply on one line with a | between them
 	return response.GetKeyword() + "|" + response.GetReply();
@@ -118,8 +118,8 @@ std::string MakeLine(const Response& response)
 // saves everything Orion knows to his brain file
 void Brain::Save() const
 {
-	// open the brain file to write to
-	std::ofstream file(fileName, std::ios::app);
+	// open the brain file to write to, which replaces what was in it before
+	std::ofstream file(fileName);
 
 	// check if the file didn't open
 	if (!file.is_open())

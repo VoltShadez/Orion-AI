@@ -4,6 +4,16 @@ A running list of what changed in Orion and why.
 
 ## Week 3
 
+### Dec 12
+- Fixed a missing semicolon in the backup replies that stopped the build.
+- Fixed a linker error from MakeLine being written without Brain:: in front of it.
+- Fixed Orion's brain adding to the end of brain.txt instead of replacing it, which made forgotten replies come back and filled the file with duplicates.
+- Fixed TeachFromChat giving back the opposite answer, so Orion doesn't go quiet when you say no anymore and doesn't add an extra reply after learning.
+- Fixed clearing chat history only removing half the lines by using clear().
+- Orion asks if you're his main user the first time he runs and saves you to mainuser.txt.
+- When the main user comes back, Orion welcomes them back with their message count and when they last talked.
+- Anyone who isn't the main user can still talk to Orion as a guest, they just don't get saved.
+
 ### Dec 9
 - Orion talks more natural now, with laid-back replies and more backup replies picked at random.
 - Orion greets you and says bye a few different ways instead of the same line every time.

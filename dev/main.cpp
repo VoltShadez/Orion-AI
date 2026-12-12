@@ -38,6 +38,96 @@ void ShowMenu()
 	std::cout << "Type the number of what you want to do (1-7): ";
 }
 
+// the file Orion saves his main user to
+const std::string MAIN_USER_FILE = "mainuser.txt";
+
+// gives back the current date and time, like 2026-12-12 09:30
+std::string GetNow()
+{
+	// get the current time
+	std::time_t now = std::time(nullptr);
+
+	// holds the time split into year, month, day, hour and minute
+	std::tm parts{};
+
+	// fill in the parts using the computer's local time
+	localtime_s(&parts, &now);
+
+	// holds the formatted date and time
+	char text[20];
+
+	// format the date and time, like 2026-12-12 09:30
+	std::strftime(text, sizeof(text), "%Y-%m-%d %H:%M", &parts);
+
+	// send the formatted date and time back
+	return std::string(text);
+}
+
+// asks for a name and gives it back, or Friend if nothing was typed
+std::string AskName()
+{
+	// holds the name the user types
+	std::string name;
+
+	// ask the user for their name
+	std::cout << "What's your name? (press Enter to skip) ";
+
+	// read the whole name, even if it has spaces
+	std::getline(std::cin, name);
+
+	// check if the user didn't type a name
+	if (name.empty())
+	{
+		// call them friend instead
+		name = "Friend";
+	}
+
+	// send the name back
+	return name;
+}
+
+// figures out who's talking to Orion, using the saved main user if there is one
+void SetUpUser(User& user)
+{
+	// try to load the main user, and check if there is one
+	if (user.Load(MAIN_USER_FILE))
+	{
+		// ask if the main user is the one talking
+		std::cout << "Orion: Yo, is this " << user.GetName() << "? Type y for yes or n for no: ";
+
+		// check if it's the main user
+		if (GetYesNo())
+		{
+			// mark them as the main user
+			user.SetMainUser(true);
+
+			// stop here since we know who it is
+			return;
+		}
+
+		// start over with a blank user since it's somebody else
+		user = User();
+
+		// ask the guest's name
+		user.SetName(AskName());
+
+		// stop here, guests don't get saved
+		return;
+	}
+
+	// let the user know this is the first time Orion is meeting anyone
+	std::cout << "Orion: Looks like this is my first time meeting anybody.\n";
+
+	// ask the user's name
+	user.SetName(AskName());
+
+	// ask if this person is Orion's main user
+	std::cout << "Orion: Are you my main user? Type y for yes or n for no: ";
+
+	// save their answer
+	user.SetMainUser(GetYesNo());
+}
+
 int main()
 {
 	// Orion's brain that holds everything it knows
@@ -68,30 +158,24 @@ int main()
 	// print a starting message so we know the project runs
 	std::cout << "Orion is starting up...\n";
 
-	// holds the name the user types
-	std::string name;
-
-	// ask the user for their name
-	std::cout << "What's your name? (press Enter to skip) ";
-
-	// read the whole name, even if it has spaces
-	std::getline(std::cin, name);
-
-	// use a default name if the user didn't type one
-	if (name.empty())
-	{
-		// call them friend instead
-		name = "Friend";
-	}
-
-	// save the name in the user
-	user.SetName(name);
+	// figure out who's talking to Orion
+	SetUpUser(user);
 
 	// make the ChatBot and give it the addresses of the brain and user
 	ChatBot orion(&brain, &user);
 
 	// have Orion say hi by name
 	orion.Greet();
+
+	// check if this is the main user
+	if (user.IsMainUser())
+	{
+		// save that the main user just logged in
+		user.SetLastLogin(GetNow());
+
+		// save the main user so they're remembered next time
+		user.Save(MAIN_USER_FILE);
+	}
 
 	// holds the menu option the user picks
 	int choice = 0;
@@ -154,6 +238,13 @@ int main()
 		case 7:
 			// have Orion say bye before the program closes
 			orion.SayBye();
+
+			// check if this is the main user
+			if (user.IsMainUser())
+			{
+				// save the main user so their message count is kept
+				user.Save(MAIN_USER_FILE);
+			}
 			// leave the switch
 			break;
 		}
