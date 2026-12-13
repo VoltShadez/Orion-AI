@@ -1,5 +1,5 @@
 #include "Brain.h"
-#include <cctype>
+#include "Input.h"
 #include <fstream>
 #include <iostream>
 
@@ -59,28 +59,14 @@ void Brain::RemoveResponse(int index)
 // gives back the spot of a keyword Orion already knows, or -1 if he doesn't know it
 int Brain::FindKeyword(const std::string& keyword) const
 {
-	// make a copy of the keyword so it can be changed to lowercase
-	std::string lowerKeyword = keyword;
-
-	// go through every letter in the keyword copy
-	for (char& letter : lowerKeyword)
-	{
-		// change the letter to lowercase
-		letter = static_cast<char>(std::tolower(static_cast<unsigned char>(letter)));
-	}
+	// make a lowercase copy of the keyword
+	std::string lowerKeyword = ToLower(keyword);
 
 	// go through every response Orion knows
 	for (int i = 0; i < GetCount(); ++i)
 	{
-		// grab a copy of this response's keyword
-		std::string known = responses[i].GetKeyword();
-
-		// go through every letter in the known keyword
-		for (char& letter : known)
-		{
-			// change the letter to lowercase
-			letter = static_cast<char>(std::tolower(static_cast<unsigned char>(letter)));
-		}
+		// make a lowercase copy of this response's keyword
+		std::string known = ToLower(responses[i].GetKeyword());
 
 		// check if it's the same keyword
 		if (known == lowerKeyword)
