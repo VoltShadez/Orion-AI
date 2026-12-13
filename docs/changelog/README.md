@@ -2,6 +2,37 @@
 
 A running list of what changed in Orion and why.
 
+## Week 3
+
+### Dec 13
+- Made one ToLower() function in Input and used it in GetYesNo, FindKeyword and Matches instead of copying the same lowercase loop five times.
+- Tested the menu with bad input like 3abc, abc3, 3.5, -1, 99 and banana. All of it gets rejected and asks again.
+- Added Milestone3.md with system design and input validation, and the Week 3 stand-up to the README.
+
+### Dec 12
+- Fixed a missing semicolon in the backup replies that stopped the build.
+- Fixed a linker error from MakeLine being written without Brain:: in front of it.
+- Fixed Orion's brain adding to the end of brain.txt instead of replacing it, which made forgotten replies come back and filled the file with duplicates.
+- Fixed TeachFromChat giving back the opposite answer, so Orion doesn't go quiet when you say no anymore and doesn't add an extra reply after learning.
+- Fixed clearing chat history only removing half the lines by using clear().
+- Orion asks if you're his main user the first time he runs and saves you to mainuser.txt.
+- When the main user comes back, Orion welcomes them back with their message count and when they last talked.
+- Anyone who isn't the main user can still talk to Orion as a guest, they just don't get saved.
+
+### Dec 9
+- Orion talks more natural now, with laid-back replies and more backup replies picked at random.
+- Orion greets you and says bye a few different ways instead of the same line every time.
+- Orion saves what he knows to brain.txt and loads it when he starts, so he remembers between runs.
+- Teaching, re-teaching and forgetting all save his brain right away.
+- The starter responses only get added the first time, when there's no brain file yet.
+
+### Dec 7
+- Fixed UpdateReply changing a copy instead of the real response, so Orion now keeps the new reply when you re-teach him.
+- Fixed GetYesNo lowercasing the wrong string, so Y and YES work now.
+- Fixed whole-word matching to check the letter after the keyword too, so "hi" no longer matches "high".
+- Chat history now shows the total number of lines and asks if you want to clear it.
+- Split Chat() into smaller functions: IsExit, TeachFromChat and SaveToHistory.
+
 ## Week 2
 
 ### Dec 3

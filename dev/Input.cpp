@@ -78,15 +78,8 @@ bool GetYesNo()
 			return false;
 		}
 
-		// make a copy of the answer so it can be changed to lowercase
-		std::string answer = input;
-
-		// go through every letter in the answer
-		for (char& letter : input)
-		{
-			// change the letter to lowercase
-			letter = static_cast<char>(std::tolower(static_cast<unsigned char>(letter)));
-		}
+		// make a lowercase copy of the answer
+		std::string answer = ToLower(input);
 
 		// check if the user said yes
 		if (answer == "y" || answer == "yes")
@@ -105,4 +98,21 @@ bool GetYesNo()
 		// let the user know what they need to type
 		std::cout << "Please type y for yes or n for no: ";
 	}
+}
+
+// gives back a lowercase copy of the text
+std::string ToLower(const std::string& text)
+{
+	// make a copy of the text so the original doesn't change
+	std::string lower = text;
+
+	// go through every letter in the copy
+	for (char& letter : lower)
+	{
+		// change the letter to lowercase
+		letter = static_cast<char>(std::tolower(static_cast<unsigned char>(letter)));
+	}
+
+	// send back the lowercase copy
+	return lower;
 }

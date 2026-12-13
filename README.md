@@ -12,6 +12,8 @@ Each week I will summarize my milestone activity and progress by writing a stand
 
 Overview - What I worked on this past week
 <br>
+Improvements - What changes, refinements, or refactoring I completed
+<br>
 Challenges - What problems did I have & how I'm addressing them
 <br>
 Accomplishments - What is something I "leveled up" on this week
@@ -52,3 +54,27 @@ I have developed my ability to debug further by seeing what my code actually doe
 
 **Next Steps - What I plan to prioritize and do next**  
 Before Week 3 begins I'm finishing chat history (#14). Next comes having Orion ask if you are his main user on the first run and remember your answer between runs (#25, #26), and having one reply be able to work for more than one keyword (#15).
+
+<br>
+
+### Week 3
+
+**Overview - What did you work on this week?**  
+The main work for this week has been getting Orion to actually learn things and addressing every error I ran into in the process. I started with fixing three errors from last week and worked on making Orion easy to talk to, storing his brain to a file so it stays after he shuts down, and making him remember his primary user across sessions.
+
+**Improvements - What changes, refinements, or refactoring did you complete?**  
+- I've implemented a change where Orion saves everything he learns to a brain.txt file, and loads it up when he starts, so he does not forget it if the program ends.
+- When you first run Orion, he asks if you're his primary user. After that, he asks "is this you?" and greets you back with the number of messages he has and the time you last spoke to him.
+- He now speaks in a more casual manner, with 6 possible back-up replies chosen randomly and different greetings and goodbyes.
+- Chat history now shows how many entries it contains and can be cleared.
+- I've split my massive Chat() function into IsExit(), TeachFromChat() and SaveToHistory(), each of which performs a single job.
+- I took the lowercase loop that was copied five times and made it one ToLower() function that everything uses.
+
+**Challenges - What obstacles did you encounter, and how are you addressing them?**  
+The challenge I have run into most during this week is the various kinds of errors. I've had a simple compile error because of a missing semi-colon, then a link error which did not reference any line of code. As it turned out this was caused by a function which had `Brain::` missing in front of the call to it. Once the program built, I had the problem of forgotten replies returning when Orion was re-started. It only took a while to discover this by opening the brain.txt and discovering it was writing to the end of the file instead of overwriting the file. There was also the problem of IntelliSense still displaying errors even if the build was fine, and this problem was solved by simply closing and reopening the solution.
+
+**Accomplishments - What is something you learned, improved, or leveled up on this week?**  
+I leveled up on telling the different kinds of errors apart. A compile error points right at the line, a linker error means something doesn't match between the header and the cpp, and a logic error builds fine but does the wrong thing, so I have to test it to find it. I also got a lot better with files, using ofstream and ifstream to save and load Orion's brain and the main user. And I learned that cleaning up code means making it simpler without changing what it does, like turning five copies of the same loop into one ToLower() function.
+
+**Next Steps - What do you plan to complete before Week 4?**  
+The most important goal I have for Week 4 is that Orion should now match the way you talk. If you enter with a particular energy or slang he should pick up on it and respond in the same way to you. I also have plans to add New Profile and Load Profile functionality and address the problem of message count only being saved when you select Exit and not when closing the window.

@@ -1,5 +1,6 @@
 #include "Response.h"
 #include <cctype>
+#include "Input.h"
 
 // stores the keyword and reply when a new Response is made
 Response::Response(const std::string& newKeyword, const std::string& newReply)
@@ -32,43 +33,38 @@ void Response::SetReply(const std::string& newReply)
 // checks if the keyword shows up in the user's message as its own word, no matter if it uses capital letters
 bool Response::Matches(const std::string& message) const
 {
-	// make a copy of the message so it can be changed to lowercase
-	std::string lowerMessage = message;
+	// make a lowercase copy of the message
+	std::string lowerMessage = ToLower(message);
 
-	// go through every letter in the message copy
-	for (char& letter : lowerMessage)
-	{
-		// change the letter to lowercase
-		letter = static_cast<char>(std::tolower(static_cast<unsigned char>(letter)));
-	}
+	// make a lowercase copy of the keyword
+	std::string lowerKeyword = ToLower(keyword);
 
-	// make a copy of the keyword so it can be changed to lowercase
-	std::string lowerKeyword = keyword;
-
-	// go through every letter in the keyword copy
-	for (char& letter : lowerKeyword)
-	{
-		// change the letter to lowercase
-		letter = static_cast<char>(std::tolower(static_cast<unsigned char>(letter)));
-	}
-
-	// find where the keyword shows up in the message
+	// find the first spot where the keyword shows up in the message
 	size_t spot = lowerMessage.find(lowerKeyword);
 
-	// check if the keyword isn't in the message at all
-	if (spot == std::string::npos)
+	// keep checking every spot the keyword shows up
+	while (spot != std::string::npos)
 	{
-		// the keyword isn't there, so it's not a match
-		return false;
+		// find the spot right after the keyword ends
+		size_t end = spot + lowerKeyword.size();
+
+		// check if there's a letter right before the keyword
+		bool letterBefore = spot > 0 && std::isalpha(static_cast<unsigned char>(lowerMessage[spot - 1]));
+
+		// check if there's a letter right after the keyword
+		bool letterAfter = end < lowerMessage.size() && std::isalpha(static_cast<unsigned char>(lowerMessage[end]));
+
+		// check if the keyword is its own word here
+		if (!letterBefore && !letterAfter)
+		{
+			// the keyword is its own word, so it's a match
+			return true;
+		}
+
+		// look for the keyword again after this spot
+		spot = lowerMessage.find(lowerKeyword, spot + 1);
 	}
 
-	// check if there's a letter right before the keyword, which means it's part of a bigger word
-	if (spot > 0 && std::isalpha(static_cast<unsigned char>(lowerMessage[spot - 1])))
-	{
-		// the keyword is inside a bigger word, so it doesn't count
-		return false;
-	}
-
-	// the keyword is its own word, so it's a match
-	return true;
+	// the keyword never showed up as its own word, so it's not a match
+	return false;
 }
