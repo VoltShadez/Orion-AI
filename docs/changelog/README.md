@@ -4,6 +4,11 @@ A running list of what changed in Orion and why.
 
 ## Week 3
 
+### Dec 13
+- Made one ToLower() function in Input and used it in GetYesNo, FindKeyword and Matches instead of copying the same lowercase loop five times.
+- Tested the menu with bad input like 3abc, abc3, 3.5, -1, 99 and banana. All of it gets rejected and asks again.
+- Added Milestone3.md with system design and input validation, and the Week 3 stand-up to the README.
+
 ### Dec 12
 - Fixed a missing semicolon in the backup replies that stopped the build.
 - Fixed a linker error from MakeLine being written without Brain:: in front of it.
