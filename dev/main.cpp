@@ -72,8 +72,12 @@ std::string AskName()
 	// ask the user for their name
 	std::cout << "What's your name? (press Enter to skip) ";
 
-	// read the whole name, even if it has spaces
-	std::getline(std::cin, name);
+	// read the whole name, even if it has spaces, and check if the input closed
+	if (!std::getline(std::cin, name))
+	{
+		// clear out the name so they get called Friend
+		name.clear();
+	}
 
 	// check if the user didn't type a name
 	if (name.empty())

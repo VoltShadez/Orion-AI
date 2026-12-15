@@ -65,8 +65,12 @@ bool ChatBot::TeachFromChat(const std::string& message)
 	// holds the reply the user wants Orion to use
 	std::string reply;
 
-	// read the reply
-	std::getline(std::cin, reply);
+	// read the reply, and stop teaching if the input closed
+	if (!std::getline(std::cin, reply))
+	{
+		// Orion didn't learn anything
+		return false;
+	}
 
 	// check if the user left the reply empty
 	if (reply.empty())
@@ -173,8 +177,15 @@ void ChatBot::Chat()
 		// show a prompt with the user's name
 		std::cout << user->GetName() << ": ";
 
-		// read the whole line the user typed
-		std::getline(std::cin, message);
+		// read the whole line the user typed, and check if the input closed
+		if (!std::getline(std::cin, message))
+		{
+			// move to a new line so the next text doesn't print on the prompt
+			std::cout << "\n";
+
+			// leave the chat loop since there's nothing left to read
+			break;
+		}
 
 		// check if the user wants to go back to the menu
 		if (IsExit(message))
@@ -234,14 +245,28 @@ void ChatBot::Teach()
 	// ask for the keyword
 	std::cout << "\nType the word or phrase Orion should listen for: ";
 
-	// read the keyword
-	std::getline(std::cin, keyword);
+	// read the keyword, and check if the input closed
+	if (!std::getline(std::cin, keyword))
+	{
+		// move to a new line so the next text doesn't print on the prompt
+		std::cout << "\n";
+
+		// stop here without teaching anything
+		return;
+	}
 
 	// ask for the reply
 	std::cout << "Type what Orion should say back: ";
 
-	// read the reply
-	std::getline(std::cin, reply);
+	// read the reply, and check if the input closed
+	if (!std::getline(std::cin, reply))
+	{
+		// move to a new line so the next text doesn't print on the prompt
+		std::cout << "\n";
+
+		// stop here without teaching anything
+		return;
+	}
 
 	// make sure neither one was left empty
 	if (keyword.empty() || reply.empty())
