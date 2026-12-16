@@ -137,6 +137,8 @@
     <ClCompile Include="User.cpp" />
     <ClCompile Include="ChatBot.cpp" />
     <ClCompile Include="Input.cpp" />
+    <ClCompile Include="Topic.cpp" />
+    <ClCompile Include="SmallTalk.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Response.h" />
@@ -144,6 +146,8 @@
     <ClInclude Include="User.h" />
     <ClInclude Include="ChatBot.h" />
     <ClInclude Include="Input.h" />
+    <ClInclude Include="Topic.h" />
+    <ClInclude Include="SmallTalk.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

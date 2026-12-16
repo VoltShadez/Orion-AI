@@ -9,3 +9,6 @@ bool GetYesNo();
 
 // gives back a lowercase copy of the text
 std::string ToLower(const std::string& text);
+
+// gives back a lowercase copy of the text with apostrophes taken out and long repeats cut to two letters, so "what's" matches "whats" and "gooo" matches "goo"
+std::string Simplify(const std::string& text);

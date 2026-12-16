@@ -116,3 +116,30 @@ std::string ToLower(const std::string& text)
 	// send back the lowercase copy
 	return lower;
 }
+
+// gives back a lowercase copy of the text with apostrophes taken out and long repeats cut to two letters, so "what's" matches "whats" and "gooo" matches "goo"
+std::string Simplify(const std::string& text)
+{
+	// make a lowercase copy of the text
+	std::string lower = ToLower(text);
+
+	// holds the text without apostrophes
+	std::string simple;
+
+	// go through every letter in the lowercase copy
+	for (char letter : lower)
+	{
+		// check if the last two letters kept are the same as this one, like the extra o's in "gooo"
+		bool repeated = simple.size() >= 2 && simple[simple.size() - 1] == letter && simple[simple.size() - 2] == letter;
+
+		// check if the letter isn't an apostrophe and isn't a third repeat in a row
+		if (letter != '\'' && !repeated)
+		{
+			// keep the letter
+			simple += letter;
+		}
+	}
+
+	// send back the simplified copy
+	return simple;
+}

@@ -33,11 +33,11 @@ void Response::SetReply(const std::string& newReply)
 // checks if the keyword shows up in the user's message as its own word, no matter if it uses capital letters
 bool Response::Matches(const std::string& message) const
 {
-	// make a lowercase copy of the message
-	std::string lowerMessage = ToLower(message);
+	// make a lowercase copy of the message without apostrophes
+	std::string lowerMessage = Simplify(message);
 
-	// make a lowercase copy of the keyword
-	std::string lowerKeyword = ToLower(keyword);
+	// make a lowercase copy of the keyword without apostrophes
+	std::string lowerKeyword = Simplify(keyword);
 
 	// find the first spot where the keyword shows up in the message
 	size_t spot = lowerMessage.find(lowerKeyword);
