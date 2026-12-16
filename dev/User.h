@@ -1,6 +1,9 @@
 #pragma once
 #include <string>
 
+// the file Orion saves his main user to
+const std::string MAIN_USER_FILE = "mainuser.txt";
+
 // holds info about the person talking to Orion
 class User
 {

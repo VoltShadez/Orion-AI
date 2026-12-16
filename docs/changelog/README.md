@@ -4,6 +4,10 @@ A running list of what changed in Orion and why.
 
 ## Week 4
 
+### Dec 16
+- Orion now saves the main user after every chat message, so the message count isn't lost if you close the window with the X instead of picking Exit (#40).
+- Moved the mainuser.txt file name into User.h so main.cpp and ChatBot use the same one.
+
 ### Dec 15
 - Fixed Orion getting stuck in the chat loop forever if the input closed. Every getline that reads from cin now checks if it worked, so the chat loop, teaching from chat, the Teach menu and the name prompt all back out safely instead of looping (#39).
 - Tested closing the input in the middle of a chat, while teaching, and at the name prompt. Orion goes back to the menu and closes like normal every time.

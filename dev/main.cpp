@@ -38,9 +38,6 @@ void ShowMenu()
 	std::cout << "Type the number of what you want to do (1-7): ";
 }
 
-// the file Orion saves his main user to
-const std::string MAIN_USER_FILE = "mainuser.txt";
-
 // gives back the current date and time, like 2026-12-12 09:30
 std::string GetNow()
 {

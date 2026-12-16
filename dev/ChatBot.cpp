@@ -197,6 +197,13 @@ void ChatBot::Chat()
 		// count this message for the user's profile
 		user->AddMessage();
 
+		// check if this is the main user
+		if (user->IsMainUser())
+		{
+			// save the main user right away so closing the window doesn't lose the count
+			user->Save(MAIN_USER_FILE);
+		}
+
 		// save what the user said to the history
 		SaveToHistory(user->GetName() + ": " + message);
 
