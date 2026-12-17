@@ -18,3 +18,9 @@ std::string Trim(const std::string& text);
 
 // checks if the text has at least one letter in it
 bool HasLetter(const std::string& text);
+
+// asks for a name until it has a letter in it, and gives back Friend if nothing was typed
+std::string AskName();
+
+// gives back the current date and time, like 2026-12-12 09:30
+std::string GetNow();

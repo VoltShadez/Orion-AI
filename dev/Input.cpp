@@ -1,6 +1,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <cctype>
+#include <ctime>
 #include "Input.h"
 
 // keeps asking until the user types a whole number between min and max
@@ -180,4 +181,73 @@ bool HasLetter(const std::string& text)
 
 	// no letters were found
 	return false;
+}
+
+// gives back the current date and time, like 2026-12-12 09:30
+std::string GetNow()
+{
+	// get the current time
+	std::time_t now = std::time(nullptr);
+
+	// holds the time split into year, month, day, hour and minute
+	std::tm parts{};
+
+	// fill in the parts using the computer's local time
+	localtime_s(&parts, &now);
+
+	// holds the formatted date and time
+	char text[20];
+
+	// format the date and time, like 2026-12-12 09:30
+	std::strftime(text, sizeof(text), "%Y-%m-%d %H:%M", &parts);
+
+	// send the formatted date and time back
+	return std::string(text);
+}
+
+// asks for a name and gives it back, or Friend if nothing was typed
+std::string AskName()
+{
+	// holds the name the user types
+	std::string name;
+
+	// ask the user for their name
+	std::cout << "What's your name? (press Enter to skip) ";
+
+	// read the whole name, even if it has spaces, and check if the input closed
+	if (!std::getline(std::cin, name))
+	{
+		// clear out the name so they get called Friend
+		name.clear();
+	}
+
+	// take the spaces off the start and end of the name
+	name = Trim(name);
+
+	// keep asking while the name has something in it but no letters, like "123"
+	while (!name.empty() && !HasLetter(name))
+	{
+		// let the user know a name needs a letter
+		std::cout << "A name needs at least one letter. Try again, or press Enter to skip: ";
+
+		// read the name again, and check if the input closed
+		if (!std::getline(std::cin, name))
+		{
+			// clear out the name so they get called Friend
+			name.clear();
+		}
+
+		// take the spaces off the start and end of the new name
+		name = Trim(name);
+	}
+
+	// check if the user didn't type a name
+	if (name.empty())
+	{
+		// call them friend instead
+		name = "Friend";
+	}
+
+	// send the name back
+	return name;
 }

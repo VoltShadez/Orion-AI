@@ -6,6 +6,13 @@ A running list of what changed in Orion and why.
 
 ### Dec 17
 
+- Added New Profile and Load Profile (#35). A new Profiles class saves every profile to profiles.txt, so Orion can remember more than one person.
+- On startup Orion shows the most recent profile first with when you last talked, then the other saved profiles, Make a new profile, and Just visiting.
+- The menu is 1-9 now: 7 is New profile, 8 is Load profile, 9 is Exit. Switching profiles saves the current one first.
+- The old mainuser.txt gets brought over into profiles.txt automatically the first time.
+- Moved AskName and GetNow from main.cpp into Input so ChatBot can use them, and added SetMessageCount to User.
+- The profile screen shows Last login and Saved profile.
+- Added profiles.txt to .gitignore.
 - Final testing (#42): ran every menu option, bad menu input (letters, decimals, negatives, huge numbers, blank), teach, re-teach, forget, chat history and clearing it, profile, guest mode, look up, the time, and closing the input at every prompt. Also re-ran over 300 everyday chat messages.
 - Saying just "bye", "gtg" or "bye bro" in chat now takes you back to the menu after Orion waves, instead of staying in the chat.
 - "exit" still works with extra spaces, capitals or punctuation, like "  EXIT! ".

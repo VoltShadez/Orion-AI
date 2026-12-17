@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -139,6 +139,7 @@
     <ClCompile Include="Input.cpp" />
     <ClCompile Include="Topic.cpp" />
     <ClCompile Include="SmallTalk.cpp" />
+    <ClCompile Include="Profiles.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Response.h" />
@@ -148,6 +149,7 @@
     <ClInclude Include="Input.h" />
     <ClInclude Include="Topic.h" />
     <ClInclude Include="SmallTalk.h" />
+    <ClInclude Include="Profiles.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

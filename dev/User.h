@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 
-// the file Orion saves his main user to
+// the file Orion saved his main user to before there were profiles, only read now to bring that user over
 const std::string MAIN_USER_FILE = "mainuser.txt";
 
 // holds info about the person talking to Orion
@@ -35,6 +35,9 @@ public:
 
 	// gives back how many messages the user has sent
 	int GetMessageCount() const;
+
+	// sets how many messages the user has sent, used when loading a profile
+	void SetMessageCount(int count);
 
 	// gives back the date and time the user last talked to Orion
 	std::string GetLastLogin() const;

@@ -3,6 +3,7 @@
 #include <vector>
 #include "Brain.h"
 #include "User.h"
+#include "Profiles.h"
 #include "SmallTalk.h"
 
 // runs the conversation and connects the Brain and the User
@@ -14,6 +15,9 @@ private:
 
 	// points to the user so the ChatBot can greet them and count messages
 	User* user;
+
+	// points to every saved profile so the ChatBot can save the user and switch to someone else
+	Profiles* profiles;
 
 	// the everyday conversation Orion already knows
 	SmallTalk smallTalk;
@@ -95,7 +99,7 @@ private:
 
 public:
 	// makes a ChatBot that uses the brain and user passed in
-	ChatBot(Brain* newBrain, User* newUser);
+	ChatBot(Brain* newBrain, User* newUser, Profiles* newProfiles);
 
 	// says hi to the user by name
 	void Greet() const;
@@ -120,4 +124,16 @@ public:
 
 	// lets the user pick something for Orion to forget
 	void Forget();
+
+	// saves that the user just logged in, if they have a profile
+	void LogIn();
+
+	// saves the user's profile, if they have one
+	void SaveProfile();
+
+	// asks for a name and switches to a brand new profile
+	void NewProfile();
+
+	// shows the saved profiles and switches to the one the user picks
+	void LoadProfile();
 };

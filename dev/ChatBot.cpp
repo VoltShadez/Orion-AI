@@ -8,10 +8,10 @@
 #include "ChatBot.h"
 #include "Input.h"
 
-// makes a ChatBot that uses the brain and user passed in
-ChatBot::ChatBot(Brain* newBrain, User* newUser)
-	// store the pointers to the brain and user
-	: brain(newBrain), user(newUser)
+// makes a ChatBot that uses the brain, user and profiles passed in
+ChatBot::ChatBot(Brain* newBrain, User* newUser, Profiles* newProfiles)
+	// store the pointers to the brain, user and profiles
+	: brain(newBrain), user(newUser), profiles(newProfiles)
 {
 	// first casual backup reply that keeps the conversation going
 	casualDefaults.push_back("I feel you. Tell me more about that.");
@@ -602,12 +602,8 @@ void ChatBot::Chat()
 		// count this message for the user's profile
 		user->AddMessage();
 
-		// check if this is the main user
-		if (user->IsMainUser())
-		{
-			// save the main user right away so closing the window doesn't lose the count
-			user->Save(MAIN_USER_FILE);
-		}
+		// save the user's profile right away so closing the window doesn't lose the count
+		SaveProfile();
 
 		// save what the user said to the history
 		SaveToHistory(user->GetName() + ": " + message);
@@ -854,8 +850,15 @@ void ChatBot::ShowProfile() const
 	// print how many messages they've sent
 	std::cout << "Messages sent: " << user->GetMessageCount() << "\n";
 
-	// print whether they're Orion's main user
-	std::cout << "Main user: " << (user->IsMainUser() ? "Yes" : "No, just visiting") << "\n";
+	// print when they last talked to Orion, if they have a profile
+	if (user->IsMainUser())
+	{
+		// print the last login
+		std::cout << "Last login: " << user->GetLastLogin() << "\n";
+	}
+
+	// print whether they have a saved profile
+	std::cout << "Saved profile: " << (user->IsMainUser() ? "Yes" : "No, just visiting") << "\n";
 }
 
 // prints everything said during the chat and asks if the user wants to clear it
@@ -938,4 +941,151 @@ void ChatBot::Forget()
 
 	// let the user know Orion forgot it
 	std::cout << "Orion: Done, I forgot \"" << keyword << "\". Like it never happened.\n";
+}
+
+// saves that the user just logged in, if they have a profile
+void ChatBot::LogIn()
+{
+	// check if the user has a saved profile
+	if (user->IsMainUser())
+	{
+		// save the time they logged in
+		user->SetLastLogin(GetNow());
+
+		// save their profile
+		SaveProfile();
+	}
+}
+
+// saves the user's profile, if they have one
+void ChatBot::SaveProfile()
+{
+	// check if the user has a saved profile
+	if (user->IsMainUser())
+	{
+		// put the user's newest info into the profiles
+		profiles->Update(*user);
+
+		// save every profile to the file
+		profiles->Save();
+	}
+}
+
+// asks for a name and switches to a brand new profile
+void ChatBot::NewProfile()
+{
+	// print a title
+	std::cout << "\n===== NEW PROFILE =====\n";
+
+	// ask for the new person's name
+	std::string name = AskName();
+
+	// check if the user didn't type a name
+	if (name == "Friend")
+	{
+		// let them know a profile needs a real name
+		std::cout << "Orion: A profile needs a name, so I didn't make one.\n";
+
+		// stop here
+		return;
+	}
+
+	// look for a profile that already has this name
+	int spot = profiles->Find(name);
+
+	// check if a profile with this name is already saved
+	if (spot != -1)
+	{
+		// let them know to load it instead
+		std::cout << "Orion: I already have a profile for " << profiles->GetUser(spot).GetName() << ". Pick 8 to load it.\n";
+
+		// stop here
+		return;
+	}
+
+	// save the current user before switching
+	SaveProfile();
+
+	// start a brand new user
+	*user = User();
+
+	// set their name
+	user->SetName(name);
+
+	// mark them as a saved profile
+	user->SetMainUser(true);
+
+	// say hi to the new person
+	Greet();
+
+	// save that they just logged in
+	LogIn();
+}
+
+// shows the saved profiles and switches to the one the user picks
+void ChatBot::LoadProfile()
+{
+	// print a title
+	std::cout << "\n===== SAVED PROFILES =====\n";
+
+	// check if there are no saved profiles
+	if (profiles->GetCount() == 0)
+	{
+		// let them know there's nothing to load
+		std::cout << "No saved profiles yet. Pick 7 to make one!\n";
+
+		// stop here
+		return;
+	}
+
+	// go through every saved profile
+	for (int i = 0; i < profiles->GetCount(); i++)
+	{
+		// get the profile at this spot
+		const User& saved = profiles->GetUser(i);
+
+		// show its number, name and when they last talked
+		std::cout << (i + 1) << ". " << saved.GetName() << " (last time we talked: " << saved.GetLastLogin() << ")\n";
+	}
+
+	// ask which one to load
+	std::cout << "Type the number of the profile to load, or 0 to cancel: ";
+
+	// get a valid number
+	int pick = GetNumber(0, profiles->GetCount());
+
+	// check if they canceled
+	if (pick == 0)
+	{
+		// let them know nothing changed
+		std::cout << "Orion: No problem, nothing changed.\n";
+
+		// stop here
+		return;
+	}
+
+	// check if they picked the profile that's already loaded
+	if (user->IsMainUser() && profiles->Find(user->GetName()) == pick - 1)
+	{
+		// let them know they're already on it
+		std::cout << "Orion: You're already on " << user->GetName() << "'s profile.\n";
+
+		// stop here
+		return;
+	}
+
+	// save the current user before switching
+	SaveProfile();
+
+	// switch to the picked profile
+	*user = profiles->GetUser(pick - 1);
+
+	// make sure it's marked as a saved profile
+	user->SetMainUser(true);
+
+	// say welcome back to them
+	Greet();
+
+	// save that they just logged in
+	LogIn();
 }

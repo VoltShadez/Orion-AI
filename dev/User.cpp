@@ -38,6 +38,13 @@ int User::GetMessageCount() const
 	return messageCount;
 }
 
+// sets how many messages the user has sent, used when loading a profile
+void User::SetMessageCount(int count)
+{
+	// store the count that was passed in
+	messageCount = count;
+}
+
 // gives back the date and time the user last talked to Orion
 std::string User::GetLastLogin() const
 {
