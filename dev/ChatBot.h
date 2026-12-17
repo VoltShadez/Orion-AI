@@ -54,11 +54,20 @@ private:
 	// words a question usually starts with, for when the user doesn't type a question mark
 	std::vector<std::string> questionStarts;
 
+	// names and words people add after a goodbye, like "bye bro"
+	std::vector<std::string> byeEndings;
+
 	// gives back a random backup reply that matches how the user is talking, using question replies if the message was a question
 	std::string GetDefaultReply(const std::string& message, bool casual) const;
 
 	// checks if the user typed exit, no matter how they capitalized it
 	bool IsExit(const std::string& message) const;
+
+	// gives back the message in lowercase with no apostrophes and no spaces or punctuation on the ends
+	std::string CleanMessage(const std::string& message) const;
+
+	// checks if the whole message is just a goodbye, like "bye" or "gtg orion"
+	bool IsGoodbye(const std::string& message) const;
 
 	// saves a line to the chat history
 	void SaveToHistory(const std::string& line);
@@ -74,6 +83,9 @@ private:
 
 	// draws Orion as a stick figure with his line next to him, moving the cursor up first if he's being redrawn
 	void DrawOrion(const std::string& head, const std::string& arms, const std::string& line, bool redraw) const;
+
+	// splits a long line into shorter pieces so it doesn't wrap around the console window
+	std::vector<std::string> WrapLine(const std::string& line, int width) const;
 
 	// shows Orion's line with him waving next to it
 	void Wave(const std::string& line) const;

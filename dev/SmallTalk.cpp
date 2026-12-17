@@ -1118,6 +1118,11 @@ SmallTalk::SmallTalk()
 		{ "You got this fr. Small wins add up, just start.", "Future you gon thank you, lock in." },
 		{ "You can do it! Start small and build from there.", "Every bit of progress counts. You've got this!" }));
 
+	// asking Orion's favorite team or sport
+	topics.push_back(Topic({ "favorite team", "fav team", "favourite team", "favorite sport", "fav sport", "who do you root for", "who you rooting for" },
+		{ "Gotta be the Ravens fr, Maryland stand up. Who you got?", "Ravens all day lol. Who's your team?" },
+		{ "I'd have to say the Ravens since I was made in Maryland. Who's your favorite team?", "The Ravens! What team do you root for?" }));
+
 	// each pattern gets how the sentence starts, then a casual reply, then a normal reply, where {} gets swapped for the rest of the sentence
 
 	// the user telling Orion their favorite
@@ -1344,6 +1349,16 @@ std::string SmallTalk::PatternReply(const std::string& message, bool casual) con
 			// send back the filled-in reply
 			return reply;
 		}
+	}
+
+	// look for the end of the first sentence, like the period in "same here. i like pizza"
+	size_t sentenceEnd = trimmed.find_first_of(".!?");
+
+	// check if there's another sentence after it
+	if (sentenceEnd != std::string::npos && !Trim(trimmed.substr(sentenceEnd + 1)).empty())
+	{
+		// check the next sentence for a pattern too
+		return PatternReply(Trim(trimmed.substr(sentenceEnd + 1)), casual);
 	}
 
 	// the message didn't start with any pattern Orion knows

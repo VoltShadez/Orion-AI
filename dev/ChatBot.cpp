@@ -61,6 +61,9 @@ ChatBot::ChatBot(Brain* newBrain, User* newUser)
 	// words that count as saying bye
 	byeWords = { "bye", "goodbye", "peace", "cya", "see ya", "see you later", "talk later", "gotta go", "gtg", "good night", "goodnight", "ttyl", "im out" };
 
+	// words people add after a goodbye, like "bye bro"
+	byeEndings = { "orion", "bro", "man", "dawg", "fam", "homie", "yall", "lol" };
+
 	// slang words that mean the user is talking casual
 	slangWords = { "yo", "bro", "bruh", "sup", "wassup", "wsg", "wsp", "wyd", "ngl", "fr", "lol", "lmao", "lmaooo", "dawg", "homie", "fam", "bet", "nah", "gonna", "tryna", "finna", "lowkey", "highkey", "deadass", "hbu", "wbu", "idk", "tbh", "aight", "ight", "aint", "u", "ur", "whats good", "no cap", "bussin", "mid", "sus", "ong", "on god", "slay", "smh", "istg", "fs", "rn", "goat", "sheesh", "tweakin", "cooked", "rizz", "yall", "yerr", "hmu", "lmk", "imma", "gotta", "wanna", "kinda", "shit", "damn", "hell", "af", "tf", "wtf", "ion", "nun", "lemme" };
 
@@ -144,24 +147,130 @@ bool ChatBot::SaysAny(const std::vector<std::string>& words, const std::string& 
 	return false;
 }
 
-// draws Orion as a stick figure with his line next to him, moving the cursor up first if he's being redrawn
+// splits a long line into shorter pieces so it doesn't wrap around the console window
+std::vector<std::string> ChatBot::WrapLine(const std::string& line, int width) const
+{
+	// holds the pieces of the line
+	std::vector<std::string> pieces;
+
+	// holds the piece being built right now
+	std::string current;
+
+	// holds the word being read right now
+	std::string word;
+
+	// go through every character in the line, plus one extra spot to finish the last word
+	for (int i = 0; i <= (int)line.size(); i++)
+	{
+		// check if this is a space or the end of the line, which means a word just ended
+		if (i == (int)line.size() || line[i] == ' ')
+		{
+			// check if adding this word would make the piece too long
+			if (!current.empty() && (int)(current.size() + 1 + word.size()) > width)
+			{
+				// save the piece since it's full
+				pieces.push_back(current);
+
+				// start a new piece
+				current.clear();
+			}
+
+			// check if the piece already has words in it
+			if (!current.empty())
+			{
+				// put a space before the next word
+				current += " ";
+			}
+
+			// add the word to the piece
+			current += word;
+
+			// start reading a new word
+			word.clear();
+		}
+		else
+		{
+			// add this character to the word
+			word += line[i];
+		}
+	}
+
+	// save the last piece
+	pieces.push_back(current);
+
+	// send back all the pieces
+	return pieces;
+}
+
+// draws Orion as a stick figure with his line next to him, and draws over the old one if redraw is true
 void ChatBot::DrawOrion(const std::string& head, const std::string& arms, const std::string& line, bool redraw) const
 {
+	// split Orion's line so each piece fits next to him without wrapping
+	std::vector<std::string> pieces = WrapLine(line, 60);
+
+	// count how many lines get drawn, the head line plus one for each piece, but never less than 3 so his legs fit
+	int rows = (int)pieces.size() + 1;
+
+	// check if there are fewer than 3 lines
+	if (rows < 3)
+	{
+		// use 3 so his head, body and legs all get drawn
+		rows = 3;
+	}
+
 	// check if Orion is already on the screen
 	if (redraw)
 	{
-		// move the cursor back up 3 lines so the new pose draws over the old one
-		std::cout << "\x1b[3A";
+		// move the cursor back up to the top of the old drawing so the new pose draws over it
+		std::cout << "\x1b[" << rows << "A";
 	}
 
 	// draw his head
 	std::cout << "\r " << head << "   \n";
 
-	// draw his arms and body with his line next to him
-	std::cout << "\r " << arms << "   " << line << "\n";
+	// go through each line under his head
+	for (int row = 1; row < rows; row++)
+	{
+		// check if this is the body line
+		if (row == 1)
+		{
+			// draw his arms and body
+			std::cout << "\r " << arms << "   ";
+		}
+		// check if this is the legs line
+		else if (row == 2)
+		{
+			// draw his legs
+			std::cout << "\r / \\   ";
+		}
+		else
+		{
+			// leave space where his body would be
+			std::cout << "\r       ";
+		}
 
-	// draw his legs and show everything right away
-	std::cout << "\r / \\\n" << std::flush;
+		// check if there's a piece of his line for this row
+		if (row - 1 < (int)pieces.size())
+		{
+			// check if this is the first piece
+			if (row == 1)
+			{
+				// print the first piece, which starts with Orion:
+				std::cout << pieces[row - 1];
+			}
+			else
+			{
+				// line up the rest under the words after Orion:
+				std::cout << "       " << pieces[row - 1];
+			}
+		}
+
+		// go to the next line
+		std::cout << "\n";
+	}
+
+	// show everything right away
+	std::cout << std::flush;
 }
 
 // shows Orion's line with him waving next to it
@@ -206,11 +315,71 @@ void ChatBot::Blink(const std::string& line) const
 	DrawOrion(" o ", "/|\\", line, true);
 }
 
-// checks if the user typed exit, no matter how they capitalized it
+// checks if the user typed exit, no matter how they capitalized it or if they added spaces or punctuation
 bool ChatBot::IsExit(const std::string& message) const
 {
-	// compare the message to exit without caring about capital letters, 0 means they match
-	return _stricmp(message.c_str(), "exit") == 0;
+	// compare the cleaned up message to exit
+	return CleanMessage(message) == "exit";
+}
+
+// gives back the message in lowercase with no apostrophes and no spaces or punctuation on the ends
+std::string ChatBot::CleanMessage(const std::string& message) const
+{
+	// get the message in lowercase with no apostrophes
+	std::string clean = Simplify(message);
+
+	// keep taking off the last character while it isn't a letter or number
+	while (!clean.empty() && !std::isalnum((unsigned char)clean[clean.size() - 1]))
+	{
+		// take off the last character
+		clean.pop_back();
+	}
+
+	// keep taking off the first character while it isn't a letter or number
+	while (!clean.empty() && !std::isalnum((unsigned char)clean[0]))
+	{
+		// take off the first character
+		clean.erase(0, 1);
+	}
+
+	// give back the cleaned up message
+	return clean;
+}
+
+// checks if the whole message is just a goodbye, like "bye" or "gtg orion"
+bool ChatBot::IsGoodbye(const std::string& message) const
+{
+	// get the message cleaned up
+	std::string clean = CleanMessage(message);
+
+	// go through every word people add after a goodbye
+	for (const std::string& ending : byeEndings)
+	{
+		// check if the message is long enough to end with a space and this word
+		if (clean.size() > ending.size() + 1)
+		{
+			// check if the message ends with a space and this word
+			if (clean.substr(clean.size() - ending.size() - 1) == " " + ending)
+			{
+				// take the word off the end so only the goodbye is left
+				clean = clean.substr(0, clean.size() - ending.size() - 1);
+			}
+		}
+	}
+
+	// go through every goodbye word
+	for (const std::string& bye : byeWords)
+	{
+		// check if the whole message is this goodbye
+		if (clean == bye)
+		{
+			// the user is saying goodbye
+			return true;
+		}
+	}
+
+	// the message is more than just a goodbye
+	return false;
 }
 
 // gives back the time and date in a reply that matches how the user is talking
@@ -228,18 +397,28 @@ std::string ChatBot::TimeReply(bool casual) const
 	// holds the time written out as text
 	char text[64];
 
-	// write the time like 04:45 PM on Wednesday, December 16
-	std::strftime(text, sizeof(text), "%I:%M %p on %A, %B %d", &parts);
+	// write the time like 04:45 PM on Wednesday, December
+	std::strftime(text, sizeof(text), "%I:%M %p on %A, %B", &parts);
+
+	// turn the time into a string and add the day of the month, like 7 instead of 07
+	std::string written = std::string(text) + " " + std::to_string(parts.tm_mday);
+
+	// check if the hour starts with a 0, like 04:45
+	if (written[0] == '0')
+	{
+		// take the 0 off so it reads 4:45
+		written.erase(0, 1);
+	}
 
 	// check if the user is talking casual
 	if (casual)
 	{
 		// send back a casual answer
-		return std::string("It's ") + text + " rn.";
+		return "It's " + written + " rn.";
 	}
 
 	// send back a normal answer
-	return std::string("It's ") + text + ".";
+	return "It's " + written + ".";
 }
 
 // opens a web search if the user asked Orion to look something up, and gives back true if he did
@@ -392,7 +571,7 @@ void ChatBot::SayBye() const
 void ChatBot::Chat()
 {
 	// tell the user how to get back to the menu
-	std::cout << "\nYou're chatting with Orion. Type anything to talk, or type exit to go back to the menu.\n\n";
+	std::cout << "\nYou're chatting with Orion. Type anything to talk, or type exit or bye to go back to the menu.\n\n";
 
 	// holds whatever the user types
 	std::string message;
@@ -521,6 +700,16 @@ void ChatBot::Chat()
 
 		// save what Orion said to the history
 		SaveToHistory(line);
+
+		// check if the user's whole message was just a goodbye
+		if (IsGoodbye(message))
+		{
+			// let the user know they're heading back to the menu
+			std::cout << "\n(Back to the menu)\n";
+
+			// leave the chat loop
+			break;
+		}
 	}
 }
 
@@ -559,11 +748,27 @@ void ChatBot::Teach()
 		return;
 	}
 
-	// make sure neither one was left empty
+	// take the spaces off the start and end of the keyword
+	keyword = Trim(keyword);
+
+	// take the spaces off the start and end of the reply
+	reply = Trim(reply);
+
+	// make sure neither one was left empty or was only spaces
 	if (keyword.empty() || reply.empty())
 	{
 		// let the user know nothing was saved
 		std::cout << "Orion: I need both a word and a reply to learn something.\n";
+
+		// stop here without teaching anything
+		return;
+	}
+
+	// make sure the keyword doesn't have a | since that splits the keyword and reply in the brain file
+	if (keyword.find('|') != std::string::npos)
+	{
+		// let the user know nothing was saved
+		std::cout << "Orion: The word I listen for can't have a | in it. Try it without one.\n";
 
 		// stop here without teaching anything
 		return;

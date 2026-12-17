@@ -4,6 +4,20 @@ A running list of what changed in Orion and why.
 
 ## Week 4
 
+### Dec 17
+
+- Final testing (#42): ran every menu option, bad menu input (letters, decimals, negatives, huge numbers, blank), teach, re-teach, forget, chat history and clearing it, profile, guest mode, look up, the time, and closing the input at every prompt. Also re-ran over 300 everyday chat messages.
+- Saying just "bye", "gtg" or "bye bro" in chat now takes you back to the menu after Orion waves, instead of staying in the chat.
+- "exit" still works with extra spaces, capitals or punctuation, like "  EXIT! ".
+- Names get their spaces trimmed, and a name with no letters like "123" asks again. Blank still skips to Friend.
+- Teaching trims spaces too, so a keyword or reply that's only spaces doesn't get saved, and a keyword with a | in it is turned down since | splits the keyword and reply in the brain file.
+- The time reads 3:47 PM and December 7 instead of 03:47 PM and December 07.
+- Added Trim and HasLetter helpers to Input.
+- Orion checks every sentence for a pattern now, so "same here. i like pizza" gets the pizza reply instead of only "Same here!".
+- Added a favorite team topic. It's the Ravens.
+- Added images/final-run.png and images/final-features.png.
+- Long replies used to wrap around the console and mess up the stick figure when he blinked or waved. Orion now splits long lines into pieces that fit next to him (WrapLine) and moves the cursor up the right number of lines when he redraws.
+
 ### Dec 16
 - Orion now saves the main user after every chat message, so the message count isn't lost if you close the window with the X instead of picking Exit (#40).
 - Moved the mainuser.txt file name into User.h so main.cpp and ChatBot use the same one.

@@ -143,3 +143,41 @@ std::string Simplify(const std::string& text)
 	// send back the simplified copy
 	return simple;
 }
+
+// gives back a copy of the text with the spaces taken off the start and end
+std::string Trim(const std::string& text)
+{
+	// find the first character that isn't a space or tab
+	size_t start = text.find_first_not_of(" \t");
+
+	// check if the text was nothing but spaces
+	if (start == std::string::npos)
+	{
+		// send back an empty string
+		return "";
+	}
+
+	// find the last character that isn't a space or tab
+	size_t end = text.find_last_not_of(" \t");
+
+	// send back just the part between them
+	return text.substr(start, end - start + 1);
+}
+
+// checks if the text has at least one letter in it
+bool HasLetter(const std::string& text)
+{
+	// go through every character in the text
+	for (char letter : text)
+	{
+		// check if this character is a letter
+		if (std::isalpha((unsigned char)letter))
+		{
+			// found a letter
+			return true;
+		}
+	}
+
+	// no letters were found
+	return false;
+}

@@ -76,6 +76,26 @@ std::string AskName()
 		name.clear();
 	}
 
+	// take the spaces off the start and end of the name
+	name = Trim(name);
+
+	// keep asking while the name has something in it but no letters, like "123"
+	while (!name.empty() && !HasLetter(name))
+	{
+		// let the user know a name needs a letter
+		std::cout << "A name needs at least one letter. Try again, or press Enter to skip: ";
+
+		// read the name again, and check if the input closed
+		if (!std::getline(std::cin, name))
+		{
+			// clear out the name so they get called Friend
+			name.clear();
+		}
+
+		// take the spaces off the start and end of the new name
+		name = Trim(name);
+	}
+
 	// check if the user didn't type a name
 	if (name.empty())
 	{
