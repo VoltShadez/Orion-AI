@@ -13,6 +13,7 @@ A running list of what changed in Orion and why.
 - Moved AskName and GetNow from main.cpp into Input so ChatBot can use them, and added SetMessageCount to User.
 - The profile screen shows Last login and Saved profile.
 - Added profiles.txt to .gitignore.
+- Retook images/final-run.png with the new profile list and 1-9 menu, and trimmed the old menu off the top of images/final-features.png.
 - Final testing (#42): ran every menu option, bad menu input (letters, decimals, negatives, huge numbers, blank), teach, re-teach, forget, chat history and clearing it, profile, guest mode, look up, the time, and closing the input at every prompt. Also re-ran over 300 everyday chat messages.
 - Saying just "bye", "gtg" or "bye bro" in chat now takes you back to the menu after Orion waves, instead of staying in the chat.
 - "exit" still works with extra spaces, capitals or punctuation, like "  EXIT! ".
