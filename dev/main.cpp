@@ -1,9 +1,11 @@
 #include <iostream>
 #include <string>
+#include <vector>
 #include <cstdlib>
 #include <ctime>
 #include "Brain.h"
 #include "User.h"
+#include "Profiles.h"
 #include "ChatBot.h"
 #include "Input.h"
 
@@ -31,101 +33,139 @@ void ShowMenu()
 	// option to make Orion forget something he learned
 	std::cout << "6. Make Orion forget something\n";
 
+	// option to make a new profile
+	std::cout << "7. New profile\n";
+
+	// option to switch to a saved profile
+	std::cout << "8. Load profile\n";
+
 	// option to close the program
-	std::cout << "7. Exit\n";
+	std::cout << "9. Exit\n";
 
 	// ask the user to pick an option
-	std::cout << "Type the number of what you want to do (1-7): ";
+	std::cout << "Type the number of what you want to do (1-9): ";
 }
 
-// the file Orion saves his main user to
-const std::string MAIN_USER_FILE = "mainuser.txt";
-
-// gives back the current date and time, like 2026-12-12 09:30
-std::string GetNow()
+// figures out who's talking to Orion by showing the saved profiles, or meeting someone new the first time
+void SetUpUser(User& user, Profiles& profiles)
 {
-	// get the current time
-	std::time_t now = std::time(nullptr);
-
-	// holds the time split into year, month, day, hour and minute
-	std::tm parts{};
-
-	// fill in the parts using the computer's local time
-	localtime_s(&parts, &now);
-
-	// holds the formatted date and time
-	char text[20];
-
-	// format the date and time, like 2026-12-12 09:30
-	std::strftime(text, sizeof(text), "%Y-%m-%d %H:%M", &parts);
-
-	// send the formatted date and time back
-	return std::string(text);
-}
-
-// asks for a name and gives it back, or Friend if nothing was typed
-std::string AskName()
-{
-	// holds the name the user types
-	std::string name;
-
-	// ask the user for their name
-	std::cout << "What's your name? (press Enter to skip) ";
-
-	// read the whole name, even if it has spaces
-	std::getline(std::cin, name);
-
-	// check if the user didn't type a name
-	if (name.empty())
+	// check if there are no saved profiles yet
+	if (profiles.GetCount() == 0)
 	{
-		// call them friend instead
-		name = "Friend";
-	}
+		// let the user know this is the first time Orion is meeting anyone
+		std::cout << "Orion: Looks like this is my first time meeting anybody.\n";
 
-	// send the name back
-	return name;
-}
-
-// figures out who's talking to Orion, using the saved main user if there is one
-void SetUpUser(User& user)
-{
-	// try to load the main user, and check if there is one
-	if (user.Load(MAIN_USER_FILE))
-	{
-		// ask if the main user is the one talking
-		std::cout << "Orion: Yo, is this " << user.GetName() << "? Type y for yes or n for no: ";
-
-		// check if it's the main user
-		if (GetYesNo())
-		{
-			// mark them as the main user
-			user.SetMainUser(true);
-
-			// stop here since we know who it is
-			return;
-		}
-
-		// start over with a blank user since it's somebody else
-		user = User();
-
-		// ask the guest's name
+		// ask the user's name
 		user.SetName(AskName());
 
-		// stop here, guests don't get saved
+		// ask if Orion should save a profile for them
+		std::cout << "Orion: Want me to save a profile so I remember you? Type y for yes or n for no: ";
+
+		// save their answer
+		user.SetMainUser(GetYesNo());
+
+		// stop here since there's nobody else to pick from
 		return;
 	}
 
-	// let the user know this is the first time Orion is meeting anyone
-	std::cout << "Orion: Looks like this is my first time meeting anybody.\n";
+	// find the profile that talked to Orion last so it shows first
+	int newest = profiles.MostRecent();
 
-	// ask the user's name
+	// holds which saved profile goes with each number on the list
+	std::vector<int> order;
+
+	// put the newest profile first
+	order.push_back(newest);
+
+	// go through every saved profile
+	for (int i = 0; i < profiles.GetCount(); i++)
+	{
+		// check if this isn't the newest one, since it's already on the list
+		if (i != newest)
+		{
+			// add it after the newest one
+			order.push_back(i);
+		}
+	}
+
+	// ask who's talking
+	std::cout << "\nOrion: Who's talking to me?\n";
+
+	// go through the list in order
+	for (int i = 0; i < (int)order.size(); i++)
+	{
+		// get the profile for this number
+		const User& saved = profiles.GetUser(order[i]);
+
+		// show its number, name and when they last talked
+		std::cout << (i + 1) << ". " << saved.GetName() << " (last time we talked: " << saved.GetLastLogin() << ")\n";
+	}
+
+	// the number for making a new profile
+	int newNumber = (int)order.size() + 1;
+
+	// the number for just visiting
+	int guestNumber = newNumber + 1;
+
+	// show the option to make a new profile
+	std::cout << newNumber << ". Make a new profile\n";
+
+	// show the option to just visit without saving
+	std::cout << guestNumber << ". Just visiting\n";
+
+	// ask them to pick
+	std::cout << "Type the number of who you are (1-" << guestNumber << "): ";
+
+	// get a valid number
+	int pick = GetNumber(1, guestNumber);
+
+	// check if they picked a saved profile
+	if (pick < newNumber)
+	{
+		// load that profile
+		user = profiles.GetUser(order[pick - 1]);
+
+		// make sure it's marked as a saved profile
+		user.SetMainUser(true);
+
+		// stop here since we know who it is
+		return;
+	}
+
+	// ask their name
 	user.SetName(AskName());
 
-	// ask if this person is Orion's main user
-	std::cout << "Orion: Are you my main user? Type y for yes or n for no: ";
+	// check if they picked just visiting
+	if (pick == guestNumber)
+	{
+		// guests don't get saved
+		user.SetMainUser(false);
 
-	// save their answer
-	user.SetMainUser(GetYesNo());
+		// stop here
+		return;
+	}
+
+	// look for a profile that already has this name
+	int spot = profiles.Find(user.GetName());
+
+	// check if that name is already saved
+	if (spot != -1)
+	{
+		// let them know Orion is loading it instead of making a copy
+		std::cout << "Orion: I already have a profile for " << profiles.GetUser(spot).GetName() << ", so I'll load that one.\n";
+
+		// load the saved profile
+		user = profiles.GetUser(spot);
+
+		// make sure it's marked as a saved profile
+		user.SetMainUser(true);
+
+		// stop here
+		return;
+	}
+
+	// mark them as a saved profile
+	user.SetMainUser(true);
 }
 
 int main()
@@ -133,61 +173,47 @@ int main()
 	// Orion's brain that holds everything it knows
 	Brain brain;
 
+	// every profile Orion has saved
+	Profiles profiles;
+
 	// the person talking to Orion
 	User user;
 
 	// seed the random numbers so Orion's replies change every run
 	srand(static_cast<unsigned int>(time(nullptr)));
 
-	// try to load everything Orion learned before, and check if there was nothing to load
-	if (!brain.Load())
-	{
-		// teach Orion how to answer a greeting
-		brain.AddResponse("hello", "Yo! What's good?");
+	// load everything the user taught Orion before
+	brain.Load();
 
-		// teach Orion how to answer when asked how he's doing
-		brain.AddResponse("how are you", "I'm chillin, thanks for asking! You good?");
-
-		// teach Orion how to say goodbye
-		brain.AddResponse("bye", "Later!");
-
-		// save the starter responses so they're there next time
-		brain.Save();
-	}
+	// load every saved profile
+	profiles.Load();
 
 	// print a starting message so we know the project runs
 	std::cout << "Orion is starting up...\n";
 
 	// figure out who's talking to Orion
-	SetUpUser(user);
+	SetUpUser(user, profiles);
 
-	// make the ChatBot and give it the addresses of the brain and user
-	ChatBot orion(&brain, &user);
+	// make the ChatBot and give it the addresses of the brain, user and profiles
+	ChatBot orion(&brain, &user, &profiles);
 
 	// have Orion say hi by name
 	orion.Greet();
 
-	// check if this is the main user
-	if (user.IsMainUser())
-	{
-		// save that the main user just logged in
-		user.SetLastLogin(GetNow());
-
-		// save the main user so they're remembered next time
-		user.Save(MAIN_USER_FILE);
-	}
+	// save that this user just logged in, if they have a profile
+	orion.LogIn();
 
 	// holds the menu option the user picks
 	int choice = 0;
 
 	// keep showing the menu until the user picks Exit
-	while (choice != 7)
+	while (choice != 9)
 	{
 		// print the menu options
 		ShowMenu();
 
 		// get a valid menu number from the user
-		choice = GetNumber(1, 7);
+		choice = GetNumber(1, 9);
 
 		// run the option the user picked
 		switch (choice)
@@ -234,17 +260,27 @@ int main()
 			// leave the switch
 			break;
 
-		// close the program
+		// make a new profile
 		case 7:
+			// start making a new profile
+			orion.NewProfile();
+			// leave the switch
+			break;
+
+		// switch to a saved profile
+		case 8:
+			// show the saved profiles to pick from
+			orion.LoadProfile();
+			// leave the switch
+			break;
+
+		// close the program
+		case 9:
 			// have Orion say bye before the program closes
 			orion.SayBye();
 
-			// check if this is the main user
-			if (user.IsMainUser())
-			{
-				// save the main user so their message count is kept
-				user.Save(MAIN_USER_FILE);
-			}
+			// save the user's profile so their message count is kept
+			orion.SaveProfile();
 			// leave the switch
 			break;
 		}
