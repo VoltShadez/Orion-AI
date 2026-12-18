@@ -78,3 +78,22 @@ I leveled up on telling the different kinds of errors apart. A compile error poi
 
 **Next Steps - What do you plan to complete before Week 4?**  
 The most important goal I have for Week 4 is that Orion should now match the way you talk. If you enter with a particular energy or slang he should pick up on it and respond in the same way to you. I also have plans to add New Profile and Load Profile functionality and address the problem of message count only being saved when you select Exit and not when closing the window.
+
+<br>
+
+### Week 4 - Final Stand-Up
+
+**Overview - What did you accomplish this past week?**  
+This week I finished Orion. I fixed the chat loop so he stops safely if the input closes, made him save the message count after every message, and turned him into a stick figure that waves when you say hi or bye and blinks after every reply. I gave him everyday conversation with over 200 topics so he talks naturally without being taught from scratch, and he matches how you talk, casual or normal. He can also look things up in Google, and I added New Profile and Load Profile so he remembers more than one person. I also built and published my portfolio on GitHub Pages.
+
+**Project Wrap-Up - What did you finish, polish, or improve before submitting your final project?**  
+Before submitting I did a full round of final testing: every menu option, bad input like letters, decimals and blank lines, closing the input at every prompt, and over 300 real chat messages. That testing found a few small bugs that I fixed, like saying bye not leaving the chat, names that were only spaces getting saved, and long replies wrapping and breaking the stick figure. I also updated my changelog, retook my final screenshots, and kept my project board up to date until everything was in Done.
+
+**Challenges - What obstacles did you face, and how did you overcome them?**  
+The biggest challenge was getting Orion to pick the right reply. Short keywords kept catching the wrong messages, like "my car broke down" getting a reply about money because of the word "broke." I fixed it by matching whole words only, choosing the longest keyword that matches, and testing hundreds of real messages to find what didn't fit. Another challenge was Visual Studio showing errors even though the build worked. I learned that was IntelliSense being out of date, and reopening the solution fixed it.
+
+**Biggest Takeaway - Looking back, what was the most valuable thing you learned during this course?**  
+The most valuable thing I learned is how to take a project from an idea to a finished program by breaking it into small pieces. Planning issues, working on a dev branch, committing often and testing as I went made a big project feel manageable. I also learned that testing with real input finds the bugs I would never think of on my own.
+
+**Future Development - If you continued this project after the course, what would you build or improve next?**  
+If I kept working on Orion, I would give him memory of what we were just talking about so follow-up messages make sense. I would also have him read search results back to me instead of only opening the browser, and eventually give him a real window with buttons instead of a console.
